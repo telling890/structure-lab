@@ -6,7 +6,7 @@
   <title>408 复习与结构实验室</title>
   <meta name="description" content="在同一网页复习计算机 408 四科，查看数据结构视频目录并运行交互实验。">
   <meta name="theme-color" content="#123c31">
-  <link rel="stylesheet" href="styles.css?v=account">
+  <link rel="stylesheet" href="styles.css?v=login">
   <script src="curriculum.js?v=review" defer></script>
   <script src="collection.js?v=review" defer></script>
   <script src="graph-labs.js" defer></script>
@@ -27,7 +27,7 @@
   <script src="mock.js?v=account" defer></script>
   <script src="app.js?v=account" defer></script>
   <script src="firebase-config.js?v=account" defer></script>
-  <script src="account.js?v=account" defer></script>
+  <script src="account.js?v=login" defer></script>
 </head>
 <body>
   <a class="skip" href="#main">跳转到课程内容</a>
@@ -52,7 +52,7 @@
         <a class="quiet-button" href="#practice"><span data-icon="check-circle"></span><span>做题</span></a>
         <a class="quiet-button mock-nav" href="#mock"><span data-icon="book"></span><span>模拟卷</span></a>
         <button id="shortcuts" class="quiet-button" aria-label="快捷键"><span data-icon="keyboard"></span><span>快捷键</span></button>
-        <button id="account-button" class="quiet-button" type="button" aria-label="登录账号"><span data-icon="user"></span><span id="account-label">登录</span></button>
+        <a id="account-button" class="quiet-button" href="login/" aria-label="登录账号"><span data-icon="user"></span><span id="account-label">登录</span></a>
       </div>
     </header>
     <main id="main">
@@ -194,48 +194,6 @@
     </main>
     <footer>结构实验室 · 数据结构与算法</footer>
   </div>
-  <dialog id="account-dialog" aria-labelledby="account-title">
-    <div class="dialog-heading">
-      <h2 id="account-title">408 学习账号</h2>
-      <form method="dialog"><button id="account-close" class="icon-button" aria-label="关闭" data-icon="close"></button></form>
-    </div>
-    <p id="account-message" role="status"></p>
-    <form id="account-form" hidden>
-      <label>邮箱 <input id="account-email" type="email" required autocomplete="username"></label>
-      <label id="account-password-row">密码 <input id="account-password" type="password" required autocomplete="current-password"></label>
-      <button id="account-submit" class="play-button" type="submit">登录</button>
-      <div class="account-actions">
-        <button class="quiet-button" type="button" data-account-mode="login">返回登录</button>
-        <button class="quiet-button" type="button" data-account-mode="register">注册账号</button>
-        <button class="quiet-button" type="button" data-account-mode="reset">忘记密码</button>
-      </div>
-    </form>
-    <div id="account-signed-in" hidden>
-      <p id="account-email-display"></p>
-      <section id="account-verify" hidden>
-        <p>验证邮箱后可跨设备同步练习、错题和模拟卷。</p>
-        <div class="account-actions">
-          <button id="account-verify-status" class="play-button" type="button">已验证，检查状态</button>
-          <button id="account-send" class="quiet-button" type="button">发送验证邮件</button>
-        </div>
-      </section>
-      <section id="account-sync" hidden>
-        <p id="account-sync-state" role="status"></p>
-        <div class="account-actions">
-          <button id="account-import" class="quiet-button" type="button" hidden>导入本机访客记录</button>
-          <button id="account-retry" class="quiet-button" type="button" hidden>重新同步</button>
-        </div>
-        <div id="account-conflict" hidden>
-          <p>本机和云端的<strong id="account-conflict-name"></strong>都有改动。选择保留的一份。</p>
-          <div class="account-actions">
-            <button class="quiet-button" type="button" data-account-resolve="cloud">使用云端记录</button>
-            <button class="quiet-button" type="button" data-account-resolve="local">保留本机记录</button>
-          </div>
-        </div>
-      </section>
-      <button id="account-logout" class="quiet-button" type="button">退出登录</button>
-    </div>
-  </dialog>
   <dialog id="mock-submit-dialog" aria-labelledby="mock-submit-heading">
     <h2 id="mock-submit-heading">确认交卷</h2>
     <p id="mock-submit-count"></p>

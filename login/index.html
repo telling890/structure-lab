@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#123c31">
+  <meta name="description" content="登录或注册 408 学习账号，在不同设备继续练习和模考。">
+  <title>登录 · 408 结构实验室</title>
+  <link rel="stylesheet" href="../styles.css?v=login">
+  <link rel="stylesheet" href="login.css">
+  <script src="../study-storage.js?v=account" defer></script>
+  <script src="../firebase-config.js?v=account" defer></script>
+  <script src="../account.js?v=login" defer></script>
+</head>
+<body class="login-page">
+  <header class="login-header">
+    <a class="brand" href="../#review">
+      <span class="brand-mark" aria-hidden="true">408</span>
+      <span><strong>结构实验室</strong><small>STRUCTURE LAB</small></span>
+    </a>
+    <a class="quiet-button" id="account-back" href="../#review">返回学习</a>
+  </header>
+  <main class="login-layout">
+    <section class="login-card" id="account-page" aria-labelledby="account-title">
+      <h1 id="account-title">登录学习账号</h1>
+      <p class="login-description" id="account-description">用邮箱继续你的 408 复习。</p>
+      <p id="account-message" class="login-message" role="status" aria-live="polite"></p>
+      <button id="account-reconnect" type="button" class="quiet-button" hidden>重新连接</button>
+      <noscript><p>登录需要启用 JavaScript。</p></noscript>
+      <form id="account-form" method="post" hidden>
+        <label for="account-email">邮箱</label>
+        <input id="account-email" name="username" type="email" required maxlength="254" autocomplete="username" placeholder="输入邮箱地址">
+        <div id="account-password-row" class="login-password-row">
+          <label for="account-password">密码</label>
+          <div class="login-password-control">
+            <input id="account-password" name="password" type="password" required autocomplete="current-password" placeholder="输入密码">
+            <button id="account-password-toggle" type="button" aria-controls="account-password" aria-pressed="false">显示密码</button>
+          </div>
+        </div>
+        <button id="account-submit" class="play-button" type="submit">登录</button>
+        <div class="account-actions login-mode-actions">
+          <button type="button" data-account-mode="login" hidden>返回登录</button>
+          <button type="button" data-account-mode="register">注册账号</button>
+          <button type="button" data-account-mode="reset">忘记密码</button>
+        </div>
+      </form>
+      <div id="account-signed-in" hidden>
+        <p id="account-email-display" class="login-email"></p>
+        <section id="account-verify" class="login-state" hidden>
+          <h2>验证邮箱</h2>
+          <p>打开邮件里的链接，在验证页完成确认，再回来检查状态。</p>
+          <div class="account-actions">
+            <button id="account-verify-status" class="play-button" type="button">检查验证状态</button>
+            <button id="account-send" class="quiet-button" type="button">发送验证邮件</button>
+          </div>
+        </section>
+        <section id="account-sync" class="login-state" hidden>
+          <h2>学习记录</h2>
+          <p id="account-sync-state" role="status"></p>
+          <div class="account-actions">
+            <button id="account-import" class="quiet-button" type="button" hidden>导入本机访客记录</button>
+            <button id="account-retry" class="quiet-button" type="button" hidden>重新同步</button>
+          </div>
+          <div id="account-conflict" hidden>
+            <p>本机和云端的<strong id="account-conflict-name"></strong>都有改动。选择保留的一份。</p>
+            <div class="account-actions">
+              <button class="quiet-button" type="button" data-account-resolve="cloud">使用云端记录</button>
+              <button class="quiet-button" type="button" data-account-resolve="local">保留本机记录</button>
+            </div>
+          </div>
+        </section>
+        <div class="account-actions login-session-actions">
+          <a id="account-continue" class="play-button" href="../#review">继续学习</a>
+          <button id="account-logout" class="quiet-button" type="button">退出登录</button>
+        </div>
+      </div>
+    </section>
+    <aside class="login-overview" aria-labelledby="login-overview-title">
+      <h2 id="login-overview-title">换个设备，<br>接着复习</h2>
+      <p>验证邮箱后，使用同一账号同步学习记录。</p>
+      <ul>
+        <li>查看做过的题和待重做的错题</li>
+        <li>继续未交卷的模考，回看已交卷的解析</li>
+        <li>查看已完成的可视化实验</li>
+      </ul>
+    </aside>
+  </main>
+</body>
+</html>
