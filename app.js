@@ -509,7 +509,7 @@ function showView(view, title) {
   pause();
   topic ||= byId.sorting;
   pageView = view;
-  for (const id of ["lesson", "collection", "review", "practice"]) $(id).hidden = id !== view;
+  for (const id of ["lesson", "collection", "review", "practice", "mock"]) $(id).hidden = id !== view;
   $("breadcrumb-topic").textContent = title;
 }
 
@@ -528,7 +528,7 @@ function openCatalog() {
 function openReview(params) {
   showView("review", "408 复习");
   document.title = "408 复习 · 结构实验室";
-  $("review-summary").textContent = `来自 tells-408 的 ${reviewSubjects.length} 科、${reviewTopics.length} 个考点，配有选择题、自测题与互动实验。`;
+  $("review-summary").textContent = `来自 tells-408 的 ${reviewSubjects.length} 科、${reviewTopics.length} 个考点，配有视频、解题步骤、${quizItems.length} 道练习与互动实验。`;
   $("review-search").value = "";
   const selected = renderReview(params);
   renderNav();
@@ -705,6 +705,12 @@ function routePage(scroll) {
     renderNav();
     document.title = "408 做题 · 结构实验室";
     heading = $("practice-title");
+  } else if (id === "mock") {
+    showView("mock", "408 模拟卷");
+    openMock(params);
+    renderNav();
+    document.title = "408 模拟卷 · 结构实验室";
+    heading = $("mock-title");
   } else if (Object.hasOwn(byId, id) || !topic) {
     openTopic(id, params);
     heading = $("lesson-title");
@@ -776,4 +782,5 @@ function paintHero() {
 }
 paintHero();
 setupPractice();
+setupMock();
 routePage(false);

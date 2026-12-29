@@ -6,7 +6,7 @@
   <title>408 复习与结构实验室</title>
   <meta name="description" content="在同一网页复习计算机 408 四科，查看数据结构视频目录并运行交互实验。">
   <meta name="theme-color" content="#123c31">
-  <link rel="stylesheet" href="styles.css?v=practice">
+  <link rel="stylesheet" href="styles.css?v=mock">
   <script src="curriculum.js?v=review" defer></script>
   <script src="collection.js?v=review" defer></script>
   <script src="graph-labs.js" defer></script>
@@ -19,10 +19,12 @@
   <script src="network-labs.js" defer></script>
   <script src="system-lessons.js" defer></script>
   <script src="lab-views.js?v=practice" defer></script>
-  <script src="review-data.js?v=practice" defer></script>
-  <script src="review.js?v=practice" defer></script>
-  <script src="quiz.js" defer></script>
-  <script src="app.js?v=practice" defer></script>
+  <script src="review-data.js?v=mock" defer></script>
+  <script src="review.js?v=mock" defer></script>
+  <script src="assessment.js?v=mock" defer></script>
+  <script src="quiz.js?v=mock" defer></script>
+  <script src="mock.js?v=mock" defer></script>
+  <script src="app.js?v=mock" defer></script>
 </head>
 <body>
   <a class="skip" href="#main">跳转到课程内容</a>
@@ -45,6 +47,7 @@
         <a class="quiet-button" href="#collection"><span data-icon="layout"></span><span>合集目录</span></a>
         <a class="quiet-button" href="#review"><span data-icon="book"></span><span>408 复习</span></a>
         <a class="quiet-button" href="#practice"><span data-icon="check-circle"></span><span>做题</span></a>
+        <a class="quiet-button mock-nav" href="#mock"><span data-icon="book"></span><span>模拟卷</span></a>
         <button id="shortcuts" class="quiet-button" aria-label="快捷键"><span data-icon="keyboard"></span><span>快捷键</span></button>
       </div>
     </header>
@@ -53,9 +56,10 @@
         <div class="hero-copy">
           <span class="hero-kicker"><i></i> 计算机 408</span>
           <h1 id="hero-title">复习、做题与可视化</h1>
-          <p>按考点复习，做题核对理解，再用交互实验单步推演。</p>
+          <p>按考点看讲解、做题和单步推演，再用整套模拟卷检验复习进度。</p>
           <div class="hero-actions">
             <a href="#practice">开始做题 <span data-icon="chevron-right"></span></a>
+            <a href="#mock" class="hero-secondary">开始模考 <span data-icon="chevron-right"></span></a>
             <a href="#review" class="hero-secondary">查看 408 考点 <span data-icon="arrow-down"></span></a>
             <a href="#sorting" id="hero-action">进入实验 <span data-icon="chevron-right"></span></a>
           </div>
@@ -90,12 +94,27 @@
           <label>范围 <select id="practice-subject"></select></label>
           <label>章节 <select id="practice-chapter"></select></label>
           <label>考点 <select id="practice-topic"></select></label>
+          <label>题型 <select id="practice-kind"><option value="">全部题型</option><option value="choice">选择题</option><option value="calculation">计算题</option><option value="comprehensive">综合题</option></select></label>
           <label>模式 <select id="practice-mode"><option value="normal">正常练习</option><option value="wrong">错题重做</option></select></label>
           <label>题量 <select id="practice-length"><option value="10">10 题</option><option value="20" selected>20 题</option><option value="all">全部符合题目</option></select></label>
           <span id="practice-eligible" role="status"></span>
           <button class="play-button" id="practice-start">开始练习</button>
         </section>
         <div id="practice-round"></div>
+      </section>
+      <section class="lesson mock" id="mock" aria-labelledby="mock-title" hidden>
+        <div class="lesson-heading">
+          <div><h2 id="mock-title" tabindex="-1">408 模拟卷</h2>
+            <p>每卷 47 题，满分 150 分，默认 180 分钟。交卷后查看解析，书写题按评分点自评。</p></div>
+          <a href="#practice?mode=wrong" class="quiet-button"><span data-icon="check-circle"></span><span>错题重做</span></a>
+        </div>
+        <section class="panel practice-setup mock-setup" aria-label="模考设置">
+          <label>试卷 <select id="mock-paper"></select></label>
+          <label>计时（分钟） <input id="mock-minutes" type="number" min="1" max="180" value="180"></label>
+          <button class="play-button" type="button" id="mock-start">开始计时</button>
+          <span id="mock-message" role="status"></span>
+        </section>
+        <div id="mock-round"></div>
       </section>
       <section class="lesson catalog" id="collection" aria-labelledby="catalog-title" hidden>
         <div class="lesson-heading">
@@ -171,6 +190,14 @@
     </main>
     <footer>结构实验室 · 数据结构与算法</footer>
   </div>
+  <dialog id="mock-submit-dialog" aria-labelledby="mock-submit-heading">
+    <h2 id="mock-submit-heading">确认交卷</h2>
+    <p id="mock-submit-count"></p>
+    <form method="dialog" class="practice-controls">
+      <button class="quiet-button" autofocus>继续作答</button>
+      <button class="play-button" id="mock-confirm" type="button">确认交卷</button>
+    </form>
+  </dialog>
   <dialog id="shortcut-dialog">
     <div class="dialog-heading"><h2>实验快捷键</h2><form method="dialog"><button class="icon-button" aria-label="关闭" data-icon="close"></button></form></div>
     <dl><div><dt>播放或暂停</dt><dd><kbd>Space</kbd></dd></div><div><dt>上一步 / 下一步</dt><dd><kbd>←</kbd> <kbd>→</kbd></dd></div><div><dt>回到起点</dt><dd><kbd>R</kbd></dd></div></dl>

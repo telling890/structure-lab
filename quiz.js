@@ -1,14 +1,5 @@
 "use strict";
 
-const quizTopics = new Map(reviewSubjects.flatMap(subject => subject.chapters.flatMap((chapter, index) => chapter.topics.map(topic =>
-  [topic.id, { subject, chapter, chapterId: String(index + 1), topic }]))));
-const quizItems = [...quizTopics].flatMap(([id, context], topicIndex) => reviewData.questions[id].map(([stem, source, explanation], index) => {
-  const options = [...source];
-  const answer = (7 * topicIndex + index + 2) % options.length;
-  [options[0], options[answer]] = [options[answer], options[0]];
-  return { id: `${id}-q${index + 1}`, topicId: id, stem, options, answer, explanation, ...context };
-}));
-const quizById = new Map(quizItems.map(item => [item.id, item]));
 const quizKey = "tells-408-practice-v1";
 
 function readPractice() {
@@ -19,7 +10,7 @@ function readPractice() {
     const round = saved.round;
     if (round && Array.isArray(round.ids) && round.ids.length && round.ids.every(id => quizById.has(id)) &&
       Number.isInteger(round.cursor) && round.cursor >= 0 && round.cursor < round.ids.length && round.answers && round.drafts) {
-      return { history, round };
+      return { history, round: { ...round, marks: round.marks || {} } };
     }
     return { history, round: null };
   } catch {
@@ -32,6 +23,11 @@ const practiceState = readPractice();
 function savePractice() {
   try { localStorage.setItem(quizKey, JSON.stringify(practiceState)); }
   catch { /* The current tab still retains its in-memory answers. */ }
+}
+
+function recordPracticeResult(id, right) {
+  const record = practiceState.history[id] || { tries: 0, correct: 0 };
+  practiceState.history[id] = { tries: record.tries + 1, correct: record.correct + Number(right), wrong: !right };
 }
 
 function practiceSelect(id, options, current) {
@@ -54,7 +50,11 @@ function syncPracticeFilters(params = null) {
   practiceSelect("practice-topic", [["","全部考点"], ...topics], topic?.topic.id ?? params?.get("topic"));
   $("practice-chapter").disabled = !subject;
   $("practice-topic").disabled = !subject;
-  if (params) $("practice-mode").value = params.get("mode") === "wrong" ? "wrong" : "normal";
+  if (params) {
+    $("practice-mode").value = params.get("mode") === "wrong" ? "wrong" : "normal";
+    const kind = params.get("kind");
+    $("practice-kind").value = Object.hasOwn(problemTypes, kind) ? kind : "";
+  }
   renderPracticeCoverage();
 }
 
@@ -63,7 +63,8 @@ function eligibleQuestions() {
   const chapter = $("practice-chapter").value;
   const topic = $("practice-topic").value;
   const wrong = $("practice-mode").value === "wrong";
-  return quizItems.filter(q => (!subject || q.subject.slug === subject) && (!chapter || q.chapterId === chapter) &&
+  const kind = $("practice-kind").value;
+  return quizItems.filter(q => (!kind || q.kind === kind) && (!subject || q.subject.slug === subject) && (!chapter || q.chapterId === chapter) &&
     (!topic || q.topicId === topic) && (!wrong || practiceState.history[q.id]?.wrong));
 }
 
@@ -72,7 +73,7 @@ function renderPracticeCoverage() {
   const wrong = history.filter(record => record.wrong).length;
   const attempts = history.reduce((n, record) => n + record.tries, 0);
   const correct = history.reduce((n, record) => n + record.correct, 0);
-  $("practice-counts").innerHTML = `<div><b>${quizItems.length}</b><span>选择题</span></div><div><b>${history.length}</b><span>已做过</span></div>
+  $("practice-counts").innerHTML = `<div><b>${quizItems.length}</b><span>训练题</span></div><div><b>${history.length}</b><span>已评分</span></div>
     <div><b>${wrong}</b><span>待重做错题</span></div><div><b>${attempts ? Math.round(100 * correct / attempts) + "%" : "—"}</b><span>答题正确率</span></div>`;
   const eligible = eligibleQuestions().length;
   $("practice-eligible").textContent = `符合条件 ${eligible} 题`;
@@ -102,7 +103,7 @@ function startPractice() {
   if (!items.length) return;
   const size = $("practice-length").value === "all" ? items.length : Math.min(Number($("practice-length").value), items.length);
   const picked = balancedRound(items, size);
-  practiceState.round = { ids: picked.map(q => q.id), cursor: 0, answers: {}, drafts: {}, summary: false };
+  practiceState.round = { ids: picked.map(q => q.id), cursor: 0, answers: {}, drafts: {}, marks: {}, summary: false };
   savePractice();
   renderPracticeRound(true);
 }
@@ -115,11 +116,16 @@ function renderPracticeRound(focus = false) {
     return;
   }
   const count = round.ids.filter(id => Object.hasOwn(round.answers,id)).length;
-  const correct = round.ids.filter(id => round.answers[id] === quizById.get(id).answer).length;
+  const graded = round.ids.filter(id => Object.hasOwn(round.answers,id)).map(id => {
+    const item = quizById.get(id);
+    return { score: scoreQuestion(item, round.answers[id], round.marks[id]), points: item.points };
+  });
+  const pending = graded.filter(result => result.score.pending).length;
+  const correct = graded.filter(result => !result.score.pending && result.score.earned === result.points).length;
   if (round.summary) {
     container.innerHTML = `<section class="panel practice-question">
       <h3 id="practice-stem" tabindex="-1">本轮结果</h3>
-      <p>已答 ${count} / ${round.ids.length}，答对 ${correct} 题，答错 ${count - correct} 题。</p>
+      <p>已答 ${count} / ${round.ids.length}，答对 ${correct} 题，未得满分 ${count - correct - pending} 题${pending ? `，待自评 ${pending} 题` : ""}。</p>
       <div class="practice-controls"><button class="quiet-button" data-quiz="return">返回题目</button>
       <button class="quiet-button" data-quiz="wrong">筛选待重做错题</button></div>
     </section>`;
@@ -127,20 +133,16 @@ function renderPracticeRound(focus = false) {
     const item = quizById.get(round.ids[round.cursor]);
     const submitted = Object.hasOwn(round.answers,item.id);
     const chosen = submitted ? round.answers[item.id] : round.drafts[item.id];
-    const feedback = submitted ? `<div class="quiz-feedback ${chosen === item.answer ? "correct" : "incorrect"}" role="status">
-      <strong>${chosen === item.answer ? "回答正确" : "回答错误"} · 答案 ${"ABCD"[item.answer]}</strong><p>${htmlText(item.explanation)}</p>
-      <a href="#review?subject=${item.subject.slug}&topic=${item.topicId}">查看考点及对应实验 ${icon("chevron-right")}</a></div>` : "";
+    const score = submitted ? scoreQuestion(item, chosen, round.marks[item.id]) : null;
+    const feedback = submitted ? questionFeedback(item, chosen, round.marks[item.id], score, 'data-quiz="manual"') : "";
     container.innerHTML = `<section class="panel practice-question">
-      <div class="practice-kicker"><span>${item.subject.name} · ${item.topic.title}</span><span>第 ${round.cursor + 1} / ${round.ids.length} 题 · 已答 ${count}</span></div>
-      <h3 id="practice-stem" tabindex="-1">${htmlText(item.stem)}</h3>
-      <fieldset class="quiz-options" ${submitted ? "disabled" : ""}><legend class="sr-only">选择一个答案</legend>
-        ${item.options.map((option,i) => `<label class="quiz-option ${submitted && i === item.answer ? "right" : submitted && i === chosen ? "wrong" : ""}">
-          <input type="radio" name="practice-answer" value="${i}" ${i === chosen ? "checked" : ""}><span>${"ABCD"[i]}</span><span>${htmlText(option)}</span>
-        </label>`).join("")}
-      </fieldset>${feedback}
+      <div class="practice-kicker"><span>${item.subject.name} · ${item.topic.title} · ${problemTypes[item.kind]}</span><span>第 ${round.cursor + 1} / ${round.ids.length} 题 · 已答 ${count}</span></div>
+      <h3 id="practice-stem" tabindex="-1">${htmlText(item.title || item.stem)}</h3>
+      ${item.title ? `<p>${htmlText(item.stem)}</p>` : ""}
+      ${questionResponse(item, chosen, submitted, "practice-answer")}${feedback}
       <div class="practice-controls">
         <button class="quiet-button" data-quiz="previous" ${round.cursor ? "" : "disabled"}>上一题</button>
-        <button class="play-button" data-quiz="grade" ${submitted || chosen === undefined ? "disabled" : ""}>提交答案</button>
+        <button class="play-button" data-quiz="grade" ${submitted || !answerPresent(item, chosen) ? "disabled" : ""}>提交答案</button>
         ${round.cursor + 1 < round.ids.length ? '<button class="quiet-button" data-quiz="next">下一题</button>' : '<button class="quiet-button" data-quiz="summary">本轮结果</button>'}
       </div>
     </section>`;
@@ -165,12 +167,16 @@ function setupPractice() {
   });
   $("practice-topic").addEventListener("change", renderPracticeCoverage);
   $("practice-mode").addEventListener("change", renderPracticeCoverage);
+  $("practice-kind").addEventListener("change", renderPracticeCoverage);
   $("practice-start").addEventListener("click", startPractice);
-  $("practice-round").addEventListener("change", event => {
+  $("practice-round").addEventListener("input", event => {
     if (event.target.name !== "practice-answer") return;
     const round = practiceState.round;
-    round.drafts[round.ids[round.cursor]] = Number(event.target.value);
-    $("practice-round").querySelector('[data-quiz="grade"]').disabled = false;
+    const id = round.ids[round.cursor];
+    if (Object.hasOwn(round.answers,id)) return;
+    const item = quizById.get(id);
+    round.drafts[id] = updateDraft(item, round.drafts[id], event.target);
+    $("practice-round").querySelector('[data-quiz="grade"]').disabled = !answerPresent(item, round.drafts[id]);
     savePractice();
   });
   $("practice-round").addEventListener("click", event => {
@@ -188,12 +194,24 @@ function setupPractice() {
         return;
       case "grade": {
         const id = round.ids[round.cursor];
-        if (Object.hasOwn(round.answers,id) || !Object.hasOwn(round.drafts,id)) return;
+        const item = quizById.get(id);
+        if (Object.hasOwn(round.answers,id) || !answerPresent(item, round.drafts[id])) return;
         const chosen = round.drafts[id];
         round.answers[id] = chosen;
-        const right = chosen === quizById.get(id).answer;
-        const record = practiceState.history[id] || { tries: 0, correct: 0 };
-        practiceState.history[id] = { tries: record.tries + 1, correct: record.correct + Number(right), wrong: !right };
+        const score = scoreQuestion(item, chosen);
+        if (!score.pending) recordPracticeResult(id, score.earned === item.points);
+        renderPracticeCoverage();
+        break;
+      }
+      case "manual": {
+        const id = round.ids[round.cursor];
+        const item = quizById.get(id);
+        if (!Object.hasOwn(round.answers,id) || !scoreQuestion(item, round.answers[id], round.marks[id]).pending) return;
+        const marks = readManualScores($("practice-round"));
+        if (!marks) return;
+        round.marks[id] = { ...round.marks[id], ...marks };
+        const score = scoreQuestion(item, round.answers[id], round.marks[id]);
+        if (!score.pending) recordPracticeResult(id, score.earned === item.points);
         renderPracticeCoverage();
         break;
       }

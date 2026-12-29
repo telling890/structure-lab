@@ -3,7 +3,9 @@
 // Generated from the public tells-408 course seed.
 const reviewData = {
   "sourceBlob": "08825f5366dae218926a4286759c2b93a7d237b5",
-  "questionBlob": "a431bc328797102901cc338dadf77d2a6cd65483",
+  "questionBlob": "714596fdfdbaec4e0d0fae39c2027dc6e0452fa6",
+  "writtenBlob": "dee031d6affc95df40f9dad2e767ac419fe922d7",
+  "guideBlob": "5f42e3689e3171de0168387ccc319231e165ef68",
   "subjects": [
     {
       "name": "数据结构",
@@ -1297,6 +1299,16 @@ const reviewData = {
           "Θ(1)"
         ],
         "依次减半需要对数层，尚未返回的调用帧同时占用空间。"
+      ],
+      [
+        "递归式 T(n)=2T(n/2)+n，T(1)=Θ(1)，其时间复杂度为？",
+        [
+          "Θ(n log n)",
+          "Θ(log n)",
+          "Θ(n)",
+          "Θ(n²)"
+        ],
+        "递归树每层总工作量为 n，有 Θ(log n) 层。"
       ]
     ],
     "data-structure-1-2": [
@@ -1495,6 +1507,16 @@ const reviewData = {
           "对已就位区进行归并"
         ],
         "缩小后根处可能违反父结点不小于孩子的性质，从根与较大孩子比较下沉。"
+      ],
+      [
+        "折半插入排序与直接插入排序相比，哪一项仍可能达到平方量级？",
+        [
+          "元素移动次数",
+          "二分定位的比较总次数",
+          "额外顺序表容量",
+          "递归调用深度"
+        ],
+        "折半只减少定位比较次数，在逆序输入上仍要逐项移动已有元素。"
       ]
     ],
     "computer-organization-1-1": [
@@ -1561,6 +1583,16 @@ const reviewData = {
           "2.2 ns"
         ],
         "平均时间 = 2 + (1−0.9)×30 = 5 ns。"
+      ],
+      [
+        "Cache 的块大小和总行数均固定，把直接映射改为两路组相联，哪个字段会少 1 位？",
+        [
+          "组索引",
+          "块内偏移",
+          "主存地址总长度",
+          "Tag"
+        ],
+        "总行数固定，路数翻倍时组数减半。块大小不变，Tag 反而多 1 位。"
       ]
     ],
     "computer-organization-2-2": [
@@ -1671,6 +1703,16 @@ const reviewData = {
           "结构冲突"
         ],
         "先有写、后有读的语义要求读到最新值，是 Read After Write。"
+      ],
+      [
+        "单发射五级流水线中，执行 n 条指令的理想周期数为 n+4。额外发生 3 次、每次 1 周期的停顿后，周期数为？",
+        [
+          "n+7",
+          "n+3",
+          "n+4",
+          "3n+4"
+        ],
+        "三个不重叠的停顿各向总周期数增加 1。"
       ]
     ],
     "computer-organization-5-1": [
@@ -2157,5 +2199,1685 @@ const reviewData = {
         "被动模式下服务端告知数据端口，客户端主动连接；主动模式则由服务端连接客户端。"
       ]
     ]
+  },
+  "written": {
+    "calculations": [
+      {
+        "id": "calc-ds-loops",
+        "topic": "data-structure-1-1",
+        "title": "双层循环计数",
+        "stem": "外层 i 从 1 到 12，内层 j 从 1 到 i，每轮只执行一次基本操作。",
+        "parts": [
+          {
+            "prompt": "基本操作共执行多少次？",
+            "points": 4,
+            "answer": 78
+          }
+        ],
+        "explanation": "求等差数列和 1+2+…+12=12×13/2=78。"
+      },
+      {
+        "id": "calc-ds-array",
+        "topic": "data-structure-1-2",
+        "title": "顺序存储地址",
+        "stem": "一个从下标 0 开始的顺序数组，基址为 1200，每项 8 字节。",
+        "parts": [
+          {
+            "prompt": "下标 17 的元素首地址是多少？",
+            "points": 4,
+            "answer": 1336
+          }
+        ],
+        "explanation": "首地址为 1200+17×8=1336。"
+      },
+      {
+        "id": "calc-ds-list",
+        "topic": "data-structure-2-1",
+        "title": "顺序表位移",
+        "stem": "长度变更前为 18，从 0 起编号。先在下标 5 插入一个元素，再删除新表的下标 12。",
+        "parts": [
+          {
+            "prompt": "插入时移动多少个旧元素？",
+            "points": 2,
+            "answer": 13
+          },
+          {
+            "prompt": "删除时移动多少个后续元素？",
+            "points": 2,
+            "answer": 6
+          }
+        ],
+        "explanation": "插入移动原下标 5～17 共 13 项。删除时长度为 19，下标 13～18 共 6 项左移。"
+      },
+      {
+        "id": "calc-ds-queue",
+        "topic": "data-structure-2-2",
+        "title": "循环队列",
+        "stem": "容量为 12 的数组中，front=9、rear=3。rear 指向下一入队槽，留一个空槽判满。",
+        "parts": [
+          {
+            "prompt": "当前实际元素数？",
+            "points": 2,
+            "answer": 6
+          },
+          {
+            "prompt": "还能入队多少个元素才满？",
+            "points": 2,
+            "answer": 5
+          }
+        ],
+        "explanation": "元素数为 (3−9+12) mod 12=6；有效容量是 11，还可入队 5 项。"
+      },
+      {
+        "id": "calc-ds-huffman",
+        "topic": "data-structure-3-2",
+        "title": "求哈夫曼 WPL",
+        "stem": "给定四个叶权值 2、4、8、10，构造二叉哈夫曼树。",
+        "parts": [
+          {
+            "prompt": "最小带权路径长度？",
+            "points": 4,
+            "answer": 44
+          }
+        ],
+        "explanation": "合并 2+4=6、6+8=14、10+14=24。各合并权之和 6+14+24=44。"
+      },
+      {
+        "id": "calc-ds-graph",
+        "topic": "data-structure-4-1",
+        "title": "由度恢复边数",
+        "stem": "一个无向简单图有六个顶点，度分别为 3、3、2、2、1、1。",
+        "parts": [
+          {
+            "prompt": "有多少条边？",
+            "points": 4,
+            "answer": 6
+          }
+        ],
+        "explanation": "度数之和是 12，每条边给两个端点各贡献 1，故边数为 6。"
+      },
+      {
+        "id": "calc-ds-search",
+        "topic": "data-structure-5-1",
+        "title": "成功查找 ASL",
+        "stem": "均匀查找 7 个不同键，折半查找按下中位数取中点，每次只计一次关键字比较。",
+        "parts": [
+          {
+            "prompt": "成功查找 ASL，允许用分数。",
+            "points": 4,
+            "answer": 2.4285714285714284
+          }
+        ],
+        "explanation": "满判定树的比较总数为 1×1+2×2+4×3=17，ASL 为 17/7。"
+      },
+      {
+        "id": "calc-ds-sorting",
+        "topic": "data-structure-5-2",
+        "title": "选择排序比较次数",
+        "stem": "用普通选择排序对 16 项排序，每个未排序区都扫到底。",
+        "parts": [
+          {
+            "prompt": "关键字比较次数？",
+            "points": 4,
+            "answer": 120
+          }
+        ],
+        "explanation": "逐轮比较 15、14、…、1 次，合计 16×15/2=120。"
+      },
+      {
+        "id": "calc-co-twos",
+        "topic": "computer-organization-1-1",
+        "title": "补码加法",
+        "stem": "6 位补码做 24+13，保留低 6 位，按有符号数解释。",
+        "parts": [
+          {
+            "prompt": "截断结果的有符号真值？",
+            "points": 4,
+            "answer": -27
+          }
+        ],
+        "explanation": "数学结果为 37，超过 6 位有符号上界 31。低 6 位无符号值 37，减 64 为 −27。"
+      },
+      {
+        "id": "calc-co-float",
+        "topic": "computer-organization-1-2",
+        "title": "单精度指数",
+        "stem": "一个正规 IEEE 754 单精度数，阶码字段为 10000101。",
+        "parts": [
+          {
+            "prompt": "实际指数？",
+            "points": 4,
+            "answer": 6
+          }
+        ],
+        "explanation": "10000101₂=133，正规数实际指数为 133−127=6。"
+      },
+      {
+        "id": "calc-co-cache",
+        "topic": "computer-organization-2-1",
+        "title": "Cache 位段",
+        "stem": "32 位字节地址，块 32 B，Cache 共 256 行、4 路组相联。",
+        "parts": [
+          {
+            "prompt": "组索引的位数？",
+            "points": 2,
+            "answer": 6
+          },
+          {
+            "prompt": "标记 Tag 的位数？",
+            "points": 2,
+            "answer": 21
+          }
+        ],
+        "explanation": "共 64 组用 6 位，块偏移占 5 位，Tag 为 32−6−5=21 位。"
+      },
+      {
+        "id": "calc-co-disk",
+        "topic": "computer-organization-2-2",
+        "title": "磁盘服务时延",
+        "stem": "转速 7500 rpm，平均寻道 6 ms，传输用时 2 ms。旋转平均按半圈计。",
+        "parts": [
+          {
+            "prompt": "平均服务时间（ms）？",
+            "points": 4,
+            "answer": 12
+          }
+        ],
+        "explanation": "一圈 60000/7500=8 ms，平均旋转 4 ms，总计 6+4+2=12 ms。"
+      },
+      {
+        "id": "calc-co-addr",
+        "topic": "computer-organization-3-1",
+        "title": "PC 相对寻址",
+        "stem": "取完指令后的 PC 为 1008，有符号字节位移为 −28，按字节寻址。",
+        "parts": [
+          {
+            "prompt": "转移的目标地址？",
+            "points": 4,
+            "answer": 980
+          }
+        ],
+        "explanation": "题目已经给出取指后的 PC，直接计算 1008−28=980。"
+      },
+      {
+        "id": "calc-co-pipe",
+        "topic": "computer-organization-4-2",
+        "title": "流水线周期数",
+        "stem": "单发射五级流水线执行 21 条指令，发生 4 个互不重叠的单周期停顿。",
+        "parts": [
+          {
+            "prompt": "从第一条进入到最后一条完成的周期数？",
+            "points": 4,
+            "answer": 29
+          }
+        ],
+        "explanation": "理想时间为 21+5−1=25 周期，再加 4 个停顿得到 29 周期。"
+      },
+      {
+        "id": "calc-co-bus",
+        "topic": "computer-organization-5-1",
+        "title": "有效总线带宽",
+        "stem": "64 位总线频率为 50 MHz，一个事务占 1 周期仲裁和 4 周期数据传输，每个传输周期传一拍。",
+        "parts": [
+          {
+            "prompt": "忽略其他开销时带宽（十进制 MB/s）？",
+            "points": 4,
+            "answer": 320
+          }
+        ],
+        "explanation": "一事务在 5 周期中发送 4×8=32 B。50×32/5=320 MB/s。"
+      },
+      {
+        "id": "calc-co-dma",
+        "topic": "computer-organization-5-2",
+        "title": "DMA 的 CPU 开销",
+        "stem": "CPU 启动一次 DMA 用 12 周期，处理完成中断用 18 周期，设备搬运阶段耗时 300 周期且 CPU 不参与。三个阶段不重叠。",
+        "parts": [
+          {
+            "prompt": "总耗时（周期）？",
+            "points": 2,
+            "answer": 330
+          },
+          {
+            "prompt": "CPU 为该 I/O 忙碌多少周期？",
+            "points": 2,
+            "answer": 30
+          }
+        ],
+        "explanation": "总耗时 12+300+18=330；CPU 只参与启动和处理完成中断，共 30。"
+      },
+      {
+        "id": "calc-os-schedule",
+        "topic": "operating-system-1-2",
+        "title": "FCFS 周转",
+        "stem": "A(到达0，服务4)、B(到达1，服务2)、C(到达2，服务1)，单 CPU 非抢占 FCFS。",
+        "parts": [
+          {
+            "prompt": "B 的周转时间？",
+            "points": 2,
+            "answer": 5
+          },
+          {
+            "prompt": "C 的等待时间？",
+            "points": 2,
+            "answer": 4
+          }
+        ],
+        "explanation": "运行区间是 A:[0,4)、B:[4,6)、C:[6,7)。B 周转 6−1=5，C 等待 6−2=4。"
+      },
+      {
+        "id": "calc-os-semaphore",
+        "topic": "operating-system-2-1",
+        "title": "有界缓冲信号量",
+        "stem": "容量 8 的空缓冲，已完整执行 5 次生产、3 次消费，当前没有操作在临界区或处于等待。",
+        "parts": [
+          {
+            "prompt": "empty 值？",
+            "points": 2,
+            "answer": 6
+          },
+          {
+            "prompt": "full 值？",
+            "points": 2,
+            "answer": 2
+          }
+        ],
+        "explanation": "槽内还剩 5−3=2 项，空槽数为 8−2=6。"
+      },
+      {
+        "id": "calc-os-banker",
+        "topic": "operating-system-2-2",
+        "title": "释放后的 Work",
+        "stem": "两个资源类型的 Work=(2,3)，进程可以完成，完成前持有 Allocation=(1,4)。",
+        "parts": [
+          {
+            "prompt": "完成后 Work，按资源顺序填两数。",
+            "points": 4,
+            "answer": [
+              3,
+              7
+            ]
+          }
+        ],
+        "explanation": "完成后归还现有 Allocation，Work 变为 (2,3)+(1,4)=(3,7)。"
+      },
+      {
+        "id": "calc-os-page",
+        "topic": "operating-system-3-1",
+        "title": "分页地址转换",
+        "stem": "页大小 1024 字节，逻辑地址 2500，对应页表项的页框号为 6。",
+        "parts": [
+          {
+            "prompt": "页内偏移（字节）？",
+            "points": 2,
+            "answer": 452
+          },
+          {
+            "prompt": "物理地址（十进制）？",
+            "points": 2,
+            "answer": 6596
+          }
+        ],
+        "explanation": "2500=2×1024+452。转换后为 6×1024+452=6596。"
+      },
+      {
+        "id": "calc-os-fault",
+        "topic": "operating-system-3-2",
+        "title": "页框缺页估算",
+        "stem": "3 个空页框，访问串 1、2、3、1、4、1，采用 FIFO。",
+        "parts": [
+          {
+            "prompt": "缺页次数？",
+            "points": 4,
+            "answer": 5
+          }
+        ],
+        "explanation": "前三次缺页，第四次访问 1 命中。4 淘汰最早装入的 1，末尾再次访问 1 又缺页。"
+      },
+      {
+        "id": "calc-os-index",
+        "topic": "operating-system-4-2",
+        "title": "一级索引容量",
+        "stem": "索引块 1024 B，每个块地址 4 B。数据块也为 1024 B，一个文件只用一个全索引块。",
+        "parts": [
+          {
+            "prompt": "该文件的数据容量上限（KiB）？",
+            "points": 4,
+            "answer": 256
+          }
+        ],
+        "explanation": "索引块能放 256 个指针，对应 256 个各 1 KiB 的数据块。"
+      },
+      {
+        "id": "calc-os-buffer",
+        "topic": "operating-system-5-1",
+        "title": "缓冲时间线",
+        "stem": "单缓冲。每块设备输入 4，CPU 复制 1、处理 3。复制完即可释放该槽，CPU 处理与设备输入可重叠。共传 3 块。",
+        "parts": [
+          {
+            "prompt": "全部处理完成时刻？",
+            "points": 4,
+            "answer": 18
+          }
+        ],
+        "explanation": "设备输入依次 0–4、5–9、10–14；相应 CPU 复制和处理结束于 8、13、18。"
+      },
+      {
+        "id": "calc-os-disk",
+        "topic": "operating-system-5-2",
+        "title": "SSTF 总距离",
+        "stem": "初始磁头 40，请求柱面 70、10、46、50，使用 SSTF，每轮最近请求唯一。",
+        "parts": [
+          {
+            "prompt": "总寻道距离？",
+            "points": 4,
+            "answer": 90
+          }
+        ],
+        "explanation": "顺序为 40→46→50→70→10，距离 6+4+20+60=90。"
+      },
+      {
+        "id": "calc-cn-delay",
+        "topic": "computer-network-1-1",
+        "title": "两跳存储转发",
+        "stem": "一个 1500 B 的完整分组经两条 2 Mb/s 链路传送。每跳传播 3 ms，忽略处理和排队。",
+        "parts": [
+          {
+            "prompt": "端到端时延（ms）？",
+            "points": 4,
+            "answer": 18
+          }
+        ],
+        "explanation": "每跳发送 12000/(2×10⁶)=6 ms，加传播 3 ms。两跳合计 18 ms。"
+      },
+      {
+        "id": "calc-cn-capacity",
+        "topic": "computer-network-1-2",
+        "title": "奈奎斯特上界",
+        "stem": "理想低通无噪声信道带宽为 4 kHz，信号使用 8 个电平。",
+        "parts": [
+          {
+            "prompt": "奈奎斯特数据率上限（kb/s）？",
+            "points": 4,
+            "answer": 24
+          }
+        ],
+        "explanation": "2B log₂ M = 2×4×3=24 kb/s。"
+      },
+      {
+        "id": "calc-cn-window",
+        "topic": "computer-network-2-1",
+        "title": "选择重传发送窗口",
+        "stem": "序号循环空间为 4 位。采用发送与接收窗口相同的标准选择重传。",
+        "parts": [
+          {
+            "prompt": "最大窗口大小？",
+            "points": 4,
+            "answer": 8
+          }
+        ],
+        "explanation": "SR 的相同发送和接收窗口上限是序号空间的一半：2⁴/2=8。"
+      },
+      {
+        "id": "calc-cn-vlan",
+        "topic": "computer-network-2-2",
+        "title": "未知单播副本",
+        "stem": "交换机 VLAN 10 的成员端口为 1、2、4、7，其他端口属于不同 VLAN。端口 2 收到一帧未知单播，所有成员端口均可转发。",
+        "parts": [
+          {
+            "prompt": "向多少个端口发送副本？",
+            "points": 4,
+            "answer": 3
+          }
+        ],
+        "explanation": "只向所属 VLAN 的其余端口 1、4、7 泛洪，不发回入端口。"
+      },
+      {
+        "id": "calc-cn-cidr",
+        "topic": "computer-network-3-1",
+        "title": "划分等长子网",
+        "stem": "把一个 /24 地址段平均划成 8 个普通广播子网。",
+        "parts": [
+          {
+            "prompt": "新前缀长度？",
+            "points": 2,
+            "answer": 27
+          },
+          {
+            "prompt": "每个子网的可用主机地址数？",
+            "points": 2,
+            "answer": 30
+          }
+        ],
+        "explanation": "借 3 位做子网号，前缀变为 /27。主机位 5 位，去掉网络和广播地址后为 30。"
+      },
+      {
+        "id": "calc-cn-tcp",
+        "topic": "computer-network-4-1",
+        "title": "累积确认字节",
+        "stem": "接收方从序号 7000 起连续收到两段，分别含 400、600 字节，之后有一个缺口。",
+        "parts": [
+          {
+            "prompt": "应发送的累积 ACK 值？",
+            "points": 4,
+            "answer": 8000
+          }
+        ],
+        "explanation": "已连续接收 1000 B，下一期望字节序号 7000+1000=8000。"
+      },
+      {
+        "id": "calc-cn-flow",
+        "topic": "computer-network-4-2",
+        "title": "可继续发送的量",
+        "stem": "cwnd=15 MSS，rwnd=10 MSS，已有 6 MSS 发出尚未确认。假设无其他限制。",
+        "parts": [
+          {
+            "prompt": "还能新发多少 MSS？",
+            "points": 4,
+            "answer": 4
+          }
+        ],
+        "explanation": "发送窗口上限 min(15,10)=10 MSS，减去 6 MSS 在途，还可新发 4 MSS。"
+      },
+      {
+        "id": "calc-cn-http",
+        "topic": "computer-network-5-1",
+        "title": "串行 HTTP 时延",
+        "stem": "同一主机的 5 个对象用一个持久 HTTP/1.1 连接串行取得。TCP 建连耗 1 RTT，每个请求响应耗 1 RTT，忽略传输及 DNS 时间。RTT=25 ms。",
+        "parts": [
+          {
+            "prompt": "总时延（ms）？",
+            "points": 4,
+            "answer": 150
+          }
+        ],
+        "explanation": "共 1 次握手加 5 次请求响应，6 RTT，共 150 ms。"
+      }
+    ],
+    "comprehensive": [
+      {
+        "id": "case-ds-bst",
+        "topic": "data-structure-5-1",
+        "title": "搜索树删除与范围核对",
+        "stem": "按 35、20、55、10、28、42、70、46 插入一棵空二叉搜索树。随后删除 35，若结点有两个孩子则用右子树的最小键替代。",
+        "parts": [
+          {
+            "prompt": "替代根 35 的键是什么？",
+            "points": 3,
+            "answer": 42
+          },
+          {
+            "prompt": "删除后中序遍历，用空格分隔键。",
+            "points": 4,
+            "answer": [
+              10,
+              20,
+              28,
+              42,
+              46,
+              55,
+              70
+            ]
+          },
+          {
+            "prompt": "用文字说明替换及删除旧后继的指针操作，并给出复杂度。",
+            "points": 6,
+            "answer": "在右子树沿左链找到 42；将根的键替换为 42；原 42 只有右孩子 46，将 55 的左指针接到 46。查找和删除沿树高执行，时间 O(h)。",
+            "rubric": [
+              "右子树沿左链找后继，2 分",
+              "说明将 55 的左指针重新接到 46，2 分",
+              "说明复杂度 O(h)，2 分"
+            ]
+          }
+        ],
+        "explanation": "先定位后继，再把后继原位置的唯一孩子提升。必须完成两步才能保留全部其余结点。"
+      },
+      {
+        "id": "case-ds-heap",
+        "topic": "data-structure-5-2",
+        "title": "建堆与提取",
+        "stem": "下标从 0 开始，数组 [4,11,7,2,9,6] 自底向上调整，得到大顶堆。再交换堆首堆尾、缩小堆并下沉堆顶一次。",
+        "parts": [
+          {
+            "prompt": "初始建堆后的层序。",
+            "points": 4,
+            "answer": [
+              11,
+              9,
+              7,
+              2,
+              4,
+              6
+            ]
+          },
+          {
+            "prompt": "第一次提取并完成调整后的全部 6 项。",
+            "points": 3,
+            "answer": [
+              9,
+              6,
+              7,
+              2,
+              4,
+              11
+            ]
+          },
+          {
+            "prompt": "解释下沉时为什么要选择较大的孩子。",
+            "points": 3,
+            "answer": "父结点必须不小于两个孩子。若交换较小孩子，可能仍小于另一个孩子。用较大孩子上移，失衡只可能继续出现在下沉位置。",
+            "rubric": [
+              "指出父结点与两个孩子的关系，1 分",
+              "解释较小孩子上移仍可能违规，1 分",
+              "指出只需从下沉位置继续修复，1 分"
+            ]
+          }
+        ],
+        "explanation": "根 4 与 11 交换后，在左子树与 9 再换。提取时先就位 11，6 与 9 交换，之后 6 不小于 2 和 4。"
+      },
+      {
+        "id": "case-ds-mst",
+        "topic": "data-structure-4-2",
+        "title": "最小生成树与最短路径比较",
+        "stem": "无向图边权为 AB=2、AC=6、BC=1、BD=5、CD=2。按升序使用 Kruskal；同权先检查 AB。",
+        "parts": [
+          {
+            "prompt": "最小生成树总权重？",
+            "points": 3,
+            "answer": 5
+          },
+          {
+            "prompt": "从 A 到 D 的最短路径长度？",
+            "points": 4,
+            "answer": 5
+          },
+          {
+            "prompt": "列出所选边，解释选边停止条件及最短路和最小生成树的目标区别。",
+            "points": 6,
+            "answer": "选 BC、AB、CD，四个顶点已由三条无环边连通。最小生成树最小化整棵树的边权和；最短路径最小化某起点到某终点的路径权重。",
+            "rubric": [
+              "列出三条正确的边，2 分",
+              "说明达到 n−1 条无环边并连通，2 分",
+              "准确区分两个优化目标，2 分"
+            ]
+          }
+        ],
+        "explanation": "A→B→C→D 的权为 2+1+2=5；这组边在此例恰好也是最小生成树。"
+      },
+      {
+        "id": "case-ds-traversal",
+        "topic": "data-structure-3-1",
+        "title": "由两序列还原树",
+        "stem": "结点键互不相同。先序为 8、4、2、6、12、10、14，中序为 2、4、6、8、10、12、14。",
+        "parts": [
+          {
+            "prompt": "还原后给出后序序列。",
+            "points": 5,
+            "answer": [
+              2,
+              6,
+              4,
+              10,
+              14,
+              12,
+              8
+            ]
+          },
+          {
+            "prompt": "说明每轮如何用先序与中序切出左右子树。",
+            "points": 5,
+            "answer": "取先序首项作为根，在中序定位该值并以此切开左右子树。左中序的长度就是左子树结点数，用它切分先序中根之后的左右段，递归处理。",
+            "rubric": [
+              "用先序首项定根，1 分",
+              "用中序位置划分两个子树，2 分",
+              "按左子树长度切分先序并递归，2 分"
+            ]
+          }
+        ],
+        "explanation": "根是 8，左根 4，右根 12；两侧各有两个叶子。后序按左、右、根输出。"
+      },
+      {
+        "id": "case-co-cache",
+        "topic": "computer-organization-2-1",
+        "title": "组相联 Cache 联合计算",
+        "stem": "16 位字节地址，块大小 16 B，Cache 有 4 组、每组 2 路，初始为空，采用 LRU。访问地址 0x00、0x40、0x00、0x80、0x40。命中耗时 2 ns，额外缺失代价为 20 ns。",
+        "parts": [
+          {
+            "prompt": "Tag 字段位数？",
+            "points": 2,
+            "answer": 10
+          },
+          {
+            "prompt": "共命中多少次？",
+            "points": 3,
+            "answer": 1
+          },
+          {
+            "prompt": "平均访问时间（ns）？",
+            "points": 3,
+            "answer": 18
+          },
+          {
+            "prompt": "解释访问 0x80 时为何淘汰某一行。",
+            "points": 2,
+            "answer": "这些地址都属于组 0。访问第三项 0x00 更新近期性，0x40 所在行成为最久未使用；0x80 缺失时淘汰 0x40。",
+            "rubric": [
+              "知道这些块映射到同组，1 分",
+              "说明 0x00 刷新后替换 0x40，1 分"
+            ]
+          }
+        ],
+        "explanation": "偏移 4 位、组号 2 位。命中序列为缺失、缺失、命中、缺失、缺失，平均 2+4/5×20=18 ns。"
+      },
+      {
+        "id": "case-co-pipeline",
+        "topic": "computer-organization-4-2",
+        "title": "流水线与加载使用相关",
+        "stem": "单发射五级流水线，理想每级 1 周期。指令顺序为 LD R1,[R0]；ADD R2,R1,R0；SUB R3,R2,R0。无结构冒险，有完整转发，加载结果在 MEM 末可用，ALU 结果在 EX 末可用。",
+        "parts": [
+          {
+            "prompt": "全序列最终完成的总周期数？",
+            "points": 4,
+            "answer": 8
+          },
+          {
+            "prompt": "ADD 进入 EX 的周期编号（第一个 IF 为 1）？",
+            "points": 4,
+            "answer": 5
+          },
+          {
+            "prompt": "说明为何 LOAD→ADD 与 ADD→SUB 所需 RAW 停顿数不同。",
+            "points": 5,
+            "answer": "LOAD 在第 4 周期 MEM 末才产生数据，ADD 原计划第 4 周期 EX，需要停顿到第 5 周期。ADD 在第 5 周期 EX 末产生结果，SUB 第 6 周期进入 EX 时可接受转发，无额外停顿。",
+            "rubric": [
+              "指出加载数据在 MEM 末可用，2 分",
+              "解释加载使用停顿 1 周期，1 分",
+              "解释 ALU 结果可在下一周期转发，2 分"
+            ]
+          }
+        ],
+        "explanation": "理想为 3+4=7 周期，加一次加载使用停顿为 8 周期。"
+      },
+      {
+        "id": "case-co-tlb",
+        "topic": "computer-organization-2-2",
+        "title": "TLB、页表与物理地址",
+        "stem": "虚拟地址按字节编号，页大小 1 KiB。页表中 VPN 0→PFN 7、VPN 1→PFN 3、VPN 2 为已映射虚页但当前不在内存。TLB 初始为空，容量 2，先访问逻辑地址 1536、12、1024、2048。",
+        "parts": [
+          {
+            "prompt": "第一次访问的物理地址（十进制）？",
+            "points": 3,
+            "answer": 3584
+          },
+          {
+            "prompt": "四次访问中 TLB 命中多少次？",
+            "points": 3,
+            "answer": 1
+          },
+          {
+            "prompt": "解释第四次访问、缺页处理以及是否应当立即填入 TLB。",
+            "points": 4,
+            "answer": "2048 属于 VPN 2，页当前不在内存，触发缺页。由操作系统使所需页进入某个页框，更新页表；只有有效映射确定并恢复访问后才能用该映射缓存到 TLB。",
+            "rubric": [
+              "正确指出 VPN 2 与缺页，2 分",
+              "说明先建立有效页框映射再填 TLB，2 分"
+            ]
+          }
+        ],
+        "explanation": "1536=1×1024+512，物理地址为 3×1024+512=3584。第三次重用 VPN 1，第四次缺页。"
+      },
+      {
+        "id": "case-co-io",
+        "topic": "computer-organization-5-2",
+        "title": "块读传输方式比较",
+        "stem": "盘读取 512 个 32 位字。每字总线传输用 3 周期。逐字中断额外消耗 CPU 12 周期/字，且 CPU 执行传输；DMA 由控制器执行总线传输，CPU 设置 30 周期、完成中断 40 周期。传输和额外开销按不重叠计。",
+        "parts": [
+          {
+            "prompt": "DMA 占用 CPU 的周期数？",
+            "points": 3,
+            "answer": 70
+          },
+          {
+            "prompt": "逐字中断方式的 CPU 忙碌周期数？",
+            "points": 3,
+            "answer": 7680
+          },
+          {
+            "prompt": "DMA 总经过时间（周期）？",
+            "points": 3,
+            "answer": 1606
+          },
+          {
+            "prompt": "说明 DMA 的数据路径以及何时需要 CPU。",
+            "points": 4,
+            "answer": "设备控制器通过获准的总线，在设备和主存之间直接成块交换数据。CPU 用于配置方向、地址与计数，完成后处理中断。",
+            "rubric": [
+              "说明设备与主存之间由控制器搬运，2 分",
+              "说明启动配置与完成中断，2 分"
+            ]
+          }
+        ],
+        "explanation": "逐字方式为 512×(12+3)=7680。DMA 经过 512×3+30+40=1606，只有设置和结束开销计入 CPU 忙碌。"
+      },
+      {
+        "id": "case-os-rr",
+        "topic": "operating-system-1-2",
+        "title": "轮转调度与等待",
+        "stem": "A(0,5)、B(1,3)、C(2,2)，括号内为到达和服务时长。轮转时间片为 2；若新到达与时间片用尽同时发生，新到达进程先入队。",
+        "parts": [
+          {
+            "prompt": "按 A、B、C 顺序给出完成时刻。",
+            "points": 4,
+            "answer": [
+              10,
+              9,
+              6
+            ]
+          },
+          {
+            "prompt": "写出执行区间，并说明怎样由完成时刻得到 B 的等待时间。",
+            "points": 3,
+            "answer": "A 0–2，B 2–4，C 4–6，A 6–8，B 8–9，A 9–10。B 的等待为 9−1−3=5。",
+            "rubric": [
+              "区间及到达时刻顺序正确，2 分",
+              "等待时间公式与 B 的结果正确，1 分"
+            ]
+          }
+        ],
+        "explanation": "时刻 2 先将 C 放入队，再把 A 放回队尾，因此 B、C 先于 A 的第二个片段执行。"
+      },
+      {
+        "id": "case-os-banker",
+        "topic": "operating-system-2-2",
+        "title": "试分配与安全序列",
+        "stem": "两种资源。Available=(2,1)；P0 的 Allocation=(1,0)、Max=(3,1)；P1 的 Allocation=(1,1)、Max=(2,2)。P1 请求 (1,0)。",
+        "parts": [
+          {
+            "prompt": "试分配后 P1 的 Need 向量。",
+            "points": 2,
+            "answer": [
+              0,
+              1
+            ]
+          },
+          {
+            "prompt": "P1 完成并释放资源后，Work 向量是多少？",
+            "points": 3,
+            "answer": [
+              3,
+              2
+            ]
+          },
+          {
+            "prompt": "说明此请求是否可批准并写出安全序列。",
+            "points": 3,
+            "answer": "请求不超过其 Need=(1,1) 和 Available=(2,1)，试分配后 Available=(1,1)。可以先完成 P1，释放后再完成 P0，所以安全序列 P1→P0，可批准。",
+            "rubric": [
+              "核对请求与当前 Need、Available 的约束，1 分",
+              "给出 P1→P0 的安全序列与批准结论，2 分"
+            ]
+          }
+        ],
+        "explanation": "P1 释放的是试分配后已经占用的 (2,1)，要加在试分配后的 Work=(1,1) 上。"
+      },
+      {
+        "id": "case-os-fifo",
+        "topic": "operating-system-3-2",
+        "title": "比较 FIFO 与 LRU",
+        "stem": "有 3 个空页框，页面访问串为 1、2、3、1、4、1，缺页时分别使用 FIFO、LRU。",
+        "parts": [
+          {
+            "prompt": "FIFO 的缺页总数。",
+            "points": 2,
+            "answer": 5
+          },
+          {
+            "prompt": "LRU 的缺页总数。",
+            "points": 2,
+            "answer": 4
+          },
+          {
+            "prompt": "说明两种算法在访问 4 时各淘汰哪一页，并解释原因。",
+            "points": 3,
+            "answer": "FIFO 淘汰 1，因为它最早装入，命中不会改装入时间。LRU 淘汰 2，因为 1 刚用过，2 比 3 更久没用。",
+            "rubric": [
+              "给出 FIFO 受装入时间控制、淘汰 1，1 分",
+              "给出 LRU 淘汰 2 及最近访问的理由，2 分"
+            ]
+          }
+        ],
+        "explanation": "最后再次访问 1 时，FIFO 已把它换掉产生一次额外缺页，而 LRU 下 1 仍在页框中。"
+      },
+      {
+        "id": "case-os-buffer",
+        "topic": "operating-system-5-1",
+        "title": "单缓冲的 I/O 联合推演",
+        "stem": "一个设备按序输入三块，每块输入 5 ms；CPU 每块复制 1 ms 后处理 4 ms，CPU 复制和处理串行。使用单缓冲，复制结束即可重用该槽，设备和 CPU 可以重叠。",
+        "parts": [
+          {
+            "prompt": "第二块输入的开始时刻（ms）。",
+            "points": 2,
+            "answer": 6
+          },
+          {
+            "prompt": "三块全部处理完的时刻（ms）。",
+            "points": 3,
+            "answer": 22
+          },
+          {
+            "prompt": "列出第三块输入、复制、处理区间，并解释为何不必等前一块处理完才开始输入。",
+            "points": 3,
+            "answer": "第三块输入 12–17，复制 17–18，处理 18–22。复制结束即释放那个缓冲槽；CPU 此后从用户区处理，不再占用设备输入槽。",
+            "rubric": [
+              "三阶段区间正确，2 分",
+              "说明复制与处理对缓冲槽的占用区别，1 分"
+            ]
+          }
+        ],
+        "explanation": "第一块输入 0–5，复制 5–6，处理 6–10；第二块输入 6–11，复制 11–12，处理 12–16；第三块在 22 ms 完成。"
+      },
+      {
+        "id": "case-cn-subnet",
+        "topic": "computer-network-3-1",
+        "title": "子网划分与下一跳",
+        "stem": "将 192.0.2.0/24 平均划分成 4 个普通路由子网，按地址从小到大编号 0～3。路由表额外有 192.0.2.128/25 直连与 192.0.2.128/26 经 10.0.0.1 两项。",
+        "parts": [
+          {
+            "prompt": "子网 2 的前缀长度。",
+            "points": 2,
+            "answer": 26
+          },
+          {
+            "prompt": "普通子网的可用主机数。",
+            "points": 2,
+            "answer": 62
+          },
+          {
+            "prompt": "目标为 192.0.2.145 时选择哪条路由？说明链路层解析哪个地址以及 IP 目的地址。",
+            "points": 5,
+            "answer": "两个前缀均匹配，使用更长的 192.0.2.128/26，下一跳是 10.0.0.1。ARP 解析该下一跳，IP 目的地址仍是 192.0.2.145。",
+            "rubric": [
+              "指出最长前缀 /26，2 分",
+              "正确说明 ARP 查下一跳，2 分",
+              "说明 IP 目的不变，1 分"
+            ]
+          }
+        ],
+        "explanation": "每块 64 地址，子网 2 为 128–191。/26 比 /25 更具体。"
+      },
+      {
+        "id": "case-cn-tcp",
+        "topic": "computer-network-4-1",
+        "title": "TCP 序号、窗口和缺口",
+        "stem": "连接已建立，接收端期望序号 3000。发送端 cwnd=1000 B、rwnd=800 B，当前无在途数据。分两段发送长度各 400 B 的连续数据；第一段丢失，第二段到达且被缓存，不考虑 SACK。",
+        "parts": [
+          {
+            "prompt": "初始可发送上限（字节）。",
+            "points": 2,
+            "answer": 800
+          },
+          {
+            "prompt": "第二段先到时的累积 ACK。",
+            "points": 2,
+            "answer": 3000
+          },
+          {
+            "prompt": "第一段后来重传并到达，给出新的累积 ACK，并解释之前为什么不确认到第二段末尾。",
+            "points": 5,
+            "answer": "新 ACK=3800。题目采用累积确认；第一段尚缺时，即便第二段已缓存，连续收到的区间也未越过 3000，填上缺口后连续覆盖两个数据段。",
+            "rubric": [
+              "给出新 ACK 3800，2 分",
+              "解释累计确认按连续区间推进，2 分",
+              "说明缓存段与是否已累计确认的区别，1 分"
+            ]
+          }
+        ],
+        "explanation": "窗口受 min(cwnd,rwnd) 限制。累积 ACK 总是指向下一个未连续收到的字节。"
+      },
+      {
+        "id": "case-cn-dns",
+        "topic": "computer-network-5-1",
+        "title": "DNS 与 HTTP 时间线",
+        "stem": "设备使用空缓存递归解析器。在教学模型中，解析器迭代发出根、顶级域、权威三次查询，各耗 1 RTT。然后以 HTTP/1.1 持久连接串行取 3 个对象，建连 1 RTT，每对象往返 1 RTT，RTT 均为 35 ms，忽略客户端到递归器的单独耗时。",
+        "parts": [
+          {
+            "prompt": "总耗时（ms）。",
+            "points": 4,
+            "answer": 245
+          },
+          {
+            "prompt": "分别解释客户端递归请求和解析器迭代查询的角色，以及持久连接节省的时间。",
+            "points": 5,
+            "answer": "客户端向递归解析器请求最终结果；解析器根据转介逐级查询并缓存。复用一条连接，比每个对象都新建连接少两次握手，共省 70 ms。",
+            "rubric": [
+              "区分客户端调用与解析器迭代，2 分",
+              "指出减少两次握手，2 分",
+              "正确计算 70 ms，1 分"
+            ]
+          }
+        ],
+        "explanation": "DNS 3 RTT、TCP 握手 1 RTT、对象请求 3 RTT，共 7 RTT，即 245 ms。"
+      },
+      {
+        "id": "case-cn-switch",
+        "topic": "computer-network-2-2",
+        "title": "VLAN 内的学习与转发",
+        "stem": "同一交换机端口 1、2、3 在 VLAN 10，端口 4、5 在 VLAN 20，表初始为空。依次收到：1 上 A→B，2 上 B→A，4 上 A→B。",
+        "parts": [
+          {
+            "prompt": "第一帧分别被发往哪些端口（升序输入）？",
+            "points": 3,
+            "answer": [
+              2,
+              3
+            ]
+          },
+          {
+            "prompt": "第二帧转发端口是？",
+            "points": 2,
+            "answer": 1
+          },
+          {
+            "prompt": "解释第三帧为何不会转发到端口 2，以及 A 为什么可以在两条表项中同时出现。",
+            "points": 4,
+            "answer": "VLAN 20 中尚未学习 B，第三帧只向 VLAN 20 的端口 5 泛洪。交换机使用 VLAN 和 MAC 的组合键，A 在 VLAN 10 对应端口 1，在 VLAN 20 对应端口 4。",
+            "rubric": [
+              "指出第三帧只发端口 5，2 分",
+              "指出组合键及两条独立记录，2 分"
+            ]
+          }
+        ],
+        "explanation": "每帧先学习源，再查目的；VLAN 限定查表范围和泛洪范围。"
+      }
+    ],
+    "papers": [
+      {
+        "id": "mock-a",
+        "title": "四科模拟卷 A",
+        "minutes": 180,
+        "choice": [
+          "data-structure-1-1-q1",
+          "data-structure-1-2-q1",
+          "data-structure-2-1-q1",
+          "data-structure-2-2-q1",
+          "data-structure-3-1-q1",
+          "data-structure-3-2-q1",
+          "data-structure-4-1-q1",
+          "data-structure-4-2-q1",
+          "data-structure-5-1-q1",
+          "data-structure-5-2-q1",
+          "data-structure-1-1-q3",
+          "computer-organization-1-1-q1",
+          "computer-organization-1-2-q1",
+          "computer-organization-2-1-q1",
+          "computer-organization-2-2-q1",
+          "computer-organization-3-1-q1",
+          "computer-organization-3-2-q1",
+          "computer-organization-4-1-q1",
+          "computer-organization-4-2-q1",
+          "computer-organization-5-1-q1",
+          "computer-organization-5-2-q1",
+          "computer-organization-2-1-q3",
+          "operating-system-1-1-q1",
+          "operating-system-1-2-q1",
+          "operating-system-2-1-q1",
+          "operating-system-2-2-q1",
+          "operating-system-3-1-q1",
+          "operating-system-3-2-q1",
+          "operating-system-4-1-q1",
+          "operating-system-4-2-q1",
+          "operating-system-5-1-q1",
+          "operating-system-5-2-q1",
+          "computer-network-1-1-q1",
+          "computer-network-1-2-q1",
+          "computer-network-2-1-q1",
+          "computer-network-2-2-q1",
+          "computer-network-3-1-q1",
+          "computer-network-3-2-q1",
+          "computer-network-4-1-q1",
+          "computer-network-4-2-q1"
+        ],
+        "written": [
+          "case-ds-bst",
+          "case-ds-heap",
+          "case-co-cache",
+          "case-co-pipeline",
+          "case-os-rr",
+          "case-os-banker",
+          "case-cn-subnet"
+        ]
+      },
+      {
+        "id": "mock-b",
+        "title": "四科模拟卷 B",
+        "minutes": 180,
+        "choice": [
+          "data-structure-1-1-q2",
+          "data-structure-1-2-q2",
+          "data-structure-2-1-q2",
+          "data-structure-2-2-q2",
+          "data-structure-3-1-q2",
+          "data-structure-3-2-q2",
+          "data-structure-4-1-q2",
+          "data-structure-4-2-q2",
+          "data-structure-5-1-q2",
+          "data-structure-5-2-q2",
+          "data-structure-5-2-q3",
+          "computer-organization-1-1-q2",
+          "computer-organization-1-2-q2",
+          "computer-organization-2-1-q2",
+          "computer-organization-2-2-q2",
+          "computer-organization-3-1-q2",
+          "computer-organization-3-2-q2",
+          "computer-organization-4-1-q2",
+          "computer-organization-4-2-q2",
+          "computer-organization-5-1-q2",
+          "computer-organization-5-2-q2",
+          "computer-organization-4-2-q3",
+          "operating-system-1-1-q2",
+          "operating-system-1-2-q2",
+          "operating-system-2-1-q2",
+          "operating-system-2-2-q2",
+          "operating-system-3-1-q2",
+          "operating-system-3-2-q2",
+          "operating-system-4-1-q2",
+          "operating-system-4-2-q2",
+          "operating-system-5-1-q2",
+          "operating-system-5-2-q2",
+          "computer-network-2-1-q2",
+          "computer-network-2-2-q2",
+          "computer-network-3-1-q2",
+          "computer-network-3-2-q2",
+          "computer-network-4-1-q2",
+          "computer-network-4-2-q2",
+          "computer-network-5-1-q2",
+          "computer-network-5-2-q2"
+        ],
+        "written": [
+          "case-ds-mst",
+          "case-ds-traversal",
+          "case-co-tlb",
+          "case-co-io",
+          "case-os-fifo",
+          "case-os-buffer",
+          "case-cn-tcp"
+        ]
+      }
+    ]
+  },
+  "guides": {
+    "data-structure-1-1": {
+      "title": "时间复杂度与空间复杂度",
+      "steps": [
+        "标出输入规模与主操作",
+        "按每层实际迭代次数列求和式，递归先写递推式和边界",
+        "分别给时间阶与额外空间阶"
+      ],
+      "pitfall": "内层上界随外层变化时先求和；递归深度决定同时存在的栈帧数",
+      "video": "算法时间复杂度",
+      "bv": "BV1Zw411w7u1"
+    },
+    "data-structure-1-2": {
+      "title": "抽象数据类型与存储结构",
+      "steps": [
+        "先画元素间的逻辑关系",
+        "再为插入、查找各选两种存储表示",
+        "标出索引、指针和容量的代价"
+      ],
+      "pitfall": "树形逻辑关系可以用数组表示；判断操作代价时要说明输入条件",
+      "video": "数据结构的基本概念和术语",
+      "bv": "BV1MX4y1p7ud",
+      "supplement": [
+        {
+          "label": "多维数组和矩阵压缩",
+          "body": "行优先存储 m×n 矩阵时，0 起下标 (i,j) 的偏移为 i×n+j。按行存下三角时，第 i 行前有 i(i+1)/2 项；包含对角线且 j≤i 时，再加 j 得到偏移。"
+        }
+      ]
+    },
+    "data-structure-2-1": {
+      "title": "顺序表与链表",
+      "steps": [
+        "标出下标或前驱结点",
+        "顺序表先确定移动区间和方向，链表先保存后继再更新指针",
+        "逐个检查首元、尾元和空表"
+      ],
+      "pitfall": "已知前驱时链表修改可为 O(1)，从头定位前驱仍可能需 O(n)",
+      "video": "单链表查找、插入、删除",
+      "bv": "BV1T2NZ6REg3",
+      "supplement": [
+        {
+          "label": "算法设计题",
+          "body": "链表反转先设 prev=null，循环中保存 next，再反转当前指针。提交前用空表、单结点和三结点各手推一遍，并说明时间与额外空间。"
+        }
+      ]
+    },
+    "data-structure-2-2": {
+      "title": "栈、队列与递归",
+      "steps": [
+        "给栈顶和队头队尾标初值",
+        "逐项写入栈、出栈或入队、出队后的状态",
+        "表达式遇二元运算符时先弹右操作数"
+      ],
+      "pitfall": "循环队列的满空条件取决于题设实现；递归要记录每层返回位置",
+      "video": "前缀与后缀表达式求值",
+      "bv": "BV1vG411Q7oz"
+    },
+    "data-structure-3-1": {
+      "title": "二叉树遍历与线索二叉树",
+      "steps": [
+        "写出根在三种深度遍历中的位置",
+        "用中序序列围绕根切分子树",
+        "线索化时对每个空指针记录遍历前驱或后继"
+      ],
+      "pitfall": "先序加后序通常不能唯一复原普通二叉树；线索标志必须和实际指针类型对应",
+      "video": "二叉树遍历及复原",
+      "bv": "BV12T411J72x",
+      "extraVideos": [
+        {
+          "label": "二叉树做题技巧",
+          "href": "https://www.douyin.com/video/7721992272896495986"
+        },
+        {
+          "label": "二叉树遍历做题技巧",
+          "href": "https://www.douyin.com/video/7722460251068673673"
+        },
+        {
+          "label": "二叉树遍历例题",
+          "href": "https://www.douyin.com/video/7722488323667408522"
+        }
+      ]
+    },
+    "data-structure-3-2": {
+      "title": "哈夫曼树、树与森林",
+      "steps": [
+        "将权值放入小根堆",
+        "反复合并最小的两项并记入合并权值",
+        "用叶权乘深度复核 WPL，再按边标号取得编码"
+      ],
+      "pitfall": "同权可产生不同的最优树；树转二叉树时左指针指向首孩子，右指针指向下一兄弟",
+      "video": "哈夫曼树与哈夫曼编码",
+      "bv": "BV1qu411F7Zs",
+      "extraVideos": [
+        {
+          "label": "构造哈夫曼树与编码",
+          "href": "https://www.douyin.com/video/7722862333051449562"
+        }
+      ],
+      "supplement": [
+        {
+          "label": "并查集",
+          "body": "以根判断连通。路径压缩让经过的结点指向根；按秩合并只连接两个根，两根秩相同才增加新根的秩。"
+        }
+      ]
+    },
+    "data-structure-4-1": {
+      "title": "图的存储与遍历",
+      "steps": [
+        "按顶点顺序列邻接表或矩阵",
+        "先定义访问顺序与标记时机",
+        "把 BFS 的队列与 DFS 的递归栈分别逐步展开"
+      ],
+      "pitfall": "对 BFS 在入队时标记可避免重复入队；图不连通时还要继续检查未访问顶点",
+      "video": "图的广度优先遍历",
+      "bv": "BV1VK411t74h",
+      "supplement": [
+        {
+          "label": "十字链表与邻接多重表",
+          "body": "有向图的十字链表让每条弧同时加入弧头的入边链和弧尾的出边链；无向图的邻接多重表让一条边只存一份，但分别挂到两端的边链。"
+        }
+      ]
+    },
+    "data-structure-4-2": {
+      "title": "最短路径、最小生成树与拓扑排序",
+      "steps": [
+        "按任务选算法：单源非负边、全源距离、最小生成树或依赖序列",
+        "给每轮写边、距离或入度的变化",
+        "AOE 网再沿拓扑序与反向序求最早和最迟时刻"
+      ],
+      "pitfall": "Dijkstra 一般不能处理负权边；最小生成树总权重与单源最短路径的目标不同；拓扑序可能不唯一",
+      "video": "Prim 与 Kruskal 最小生成树",
+      "bv": "BV1wG411z79G"
+    },
+    "data-structure-5-1": {
+      "title": "查找结构",
+      "steps": [
+        "先写关键字比较范围",
+        "折半查找记录 low、mid、high",
+        "查找树按比较路线、散列按探测路线计算各关键字比较次数，再按题设概率加权"
+      ],
+      "pitfall": "失败 ASL 的统计对象跟成功 ASL 不同；B 树阶数、结点最少关键字数与根结点例外应按题设",
+      "video": "折半查找判定树与 ASL",
+      "bv": "BV14K421478y",
+      "supplement": [
+        {
+          "label": "分块查找",
+          "body": "先查每块的最大关键字以定位可能存在的块，再在块内顺序查找。平均比较次数应把索引查找与块内查找分开。"
+        },
+        {
+          "label": "字符串模式匹配",
+          "body": "朴素匹配失配后会重试文本起点。KMP 用模式串的最长相等真前后缀计算回退位置，失配时保留可复用的已匹配部分。手算前确认题目采用的 next 下标约定。",
+          "href": "https://www.bilibili.com/video/BV1b7411N798?p=36"
+        }
+      ]
+    },
+    "data-structure-5-2": {
+      "title": "内部排序",
+      "steps": [
+        "让相等元素带原始编号",
+        "逐趟写有效区间、枢轴或堆边界",
+        "记录关键字比较、移动次数和额外空间"
+      ],
+      "pitfall": "快速排序首趟结果随划分方式变化；堆的数组只满足父子约束；可用相等元素的相对次序检验稳定性",
+      "video": "快速排序",
+      "bv": "BV1y4421Z7hK",
+      "supplement": [
+        {
+          "label": "外部排序",
+          "body": "先分批读入内存得到初始归并段，再据缓冲区数量选归并路数。k 路归并通常至少需要 k 个输入缓冲区和一个输出缓冲区，比较方案时优先计算磁盘读写趟数。",
+          "href": "https://www.bilibili.com/video/BV1BD4y1U7m1/"
+        }
+      ]
+    },
+    "computer-organization-1-1": {
+      "title": "定点数、补码与溢出",
+      "steps": [
+        "固定字长与小数点位置",
+        "分别写真值、机器数与可表示范围",
+        "按位相加后用符号规则验证是否溢出"
+      ],
+      "pitfall": "最高位产生进位不等于有符号溢出；最小负数在原字长下取负仍会溢出",
+      "video": "定点数的编码、运算与溢出",
+      "supplement": [
+        {
+          "label": "整机性能与整数运算",
+          "body": "CPU 时间等于指令条数乘平均 CPI 再乘时钟周期。多类指令按各类条数加权。补码减法可转为加上取反加一的减数；乘法题要明确乘积位宽及是否有符号。"
+        }
+      ]
+    },
+    "computer-organization-1-2": {
+      "title": "浮点数与数据校验",
+      "steps": [
+        "拆出符号、阶码和尾数",
+        "先处理特殊阶码，再还原规格化数",
+        "遇奇偶校验或海明码先写校验覆盖位置"
+      ],
+      "pitfall": "非规格化数没有隐含的前导 1；计算尾数舍入时先保留足够的中间位",
+      "video": "浮点数的表示、运算与校验",
+      "supplement": [
+        {
+          "label": "浮点加减",
+          "body": "按对阶、有效数加减、规格化、舍入、检查指数范围推演。对阶通常让小阶有效数右移，计算舍入时保留移出的低位信息。"
+        }
+      ]
+    },
+    "computer-organization-2-1": {
+      "title": "Cache 映射与命中率",
+      "steps": [
+        "从地址位数、块大小和组数拆出三段",
+        "逐次列块号、组号、标记与命中情况",
+        "套用题设命中时间和缺失代价"
+      ],
+      "pitfall": "块内偏移按字节或字的编址单位取位；替换与写策略要分别判断",
+      "video": "Cache 和主存的映射方式"
+    },
+    "computer-organization-2-2": {
+      "title": "主存、虚拟存储与磁盘",
+      "steps": [
+        "从编址单位求地址线",
+        "画芯片的位扩展和字扩展",
+        "虚拟存储题先做地址翻译，磁盘题分解寻道、旋转和传输"
+      ],
+      "pitfall": "芯片数不能只算容量比还要满足字长；虚拟地址与 Cache 索引的先后要依题设",
+      "video": "主存与 CPU 的连接、虚拟存储",
+      "supplement": [
+        {
+          "label": "存储器件",
+          "body": "用刷新要求区分 DRAM 和 SRAM。低位交叉编址时，相邻地址可分布到不同存储体。SSD 的读写页与擦除块可能使用不同粒度。"
+        }
+      ]
+    },
+    "computer-organization-3-1": {
+      "title": "指令格式与寻址方式",
+      "steps": [
+        "划分操作码与地址字段",
+        "写寻址公式和寄存器读数",
+        "单独列出取指与取操作数的访存次数"
+      ],
+      "pitfall": "相对寻址的 PC 基准通常是更新后的值，以题设为准；立即数地址字段就是操作数",
+      "video": "扩展操作码与数据寻址",
+      "supplement": [
+        {
+          "label": "对齐与字节序",
+          "body": "32 位字 0x12345678 在小端机器的低地址处先放 0x78，大端先放 0x12。判断对齐时检查起始地址是否为规定对齐字节数的倍数。"
+        }
+      ]
+    },
+    "computer-organization-3-2": {
+      "title": "机器指令执行过程",
+      "steps": [
+        "按取指、译码、执行、访存、写回列动作",
+        "对每个动作写出源、目的和更新时刻",
+        "最后核对 PC 与标志位"
+      ],
+      "pitfall": "区分取指时更新 PC 和转移时改写 PC；存储指令通常写存储器而非通用寄存器",
+      "video": "指令执行过程",
+      "supplement": [
+        {
+          "label": "高级语言与机器代码",
+          "body": "识别比较、条件跳转和循环回边。跟踪函数时分别记录参数位置、返回地址、栈帧分配，以及调用者和被调用者分别保存的寄存器。"
+        }
+      ]
+    },
+    "computer-organization-4-1": {
+      "title": "数据通路与控制器",
+      "steps": [
+        "画数据从寄存器经功能部件到目标的路径",
+        "同一节拍检查总线冲突",
+        "给 ALU、多路选择器和寄存器列控制信号"
+      ],
+      "pitfall": "多个寄存器经同一单总线时不能同时驱动；微指令控制字段与机器指令操作码不同",
+      "video": "数据通路与控制器"
+    },
+    "computer-organization-4-2": {
+      "title": "指令流水线",
+      "steps": [
+        "画指令×时钟的时空图",
+        "找 RAW、资源和分支冲突",
+        "按旁路、停顿和冲刷规则计算完成时间与吞吐率"
+      ],
+      "pitfall": "带旁路也不保证消除 load-use 冒险；总时间含填充和排空",
+      "video": "指令流水线及冒险",
+      "supplement": [
+        {
+          "label": "并行处理",
+          "body": "流水线重叠不同阶段，超标量可在一周期发射多条指令，SIMD 用一条指令处理多个数据元素。计算加速比前先确认题设允许的并发范围。"
+        }
+      ]
+    },
+    "computer-organization-5-1": {
+      "title": "总线结构与性能",
+      "steps": [
+        "先判断总线的位宽、传输次数和仲裁规则",
+        "画一个事务的时序",
+        "用有效传输字节除以总耗时"
+      ],
+      "pitfall": "总线时钟与数据传输率未必相同；总线位宽须换算成字节",
+      "video": "总线定时与性能指标"
+    },
+    "computer-organization-5-2": {
+      "title": "中断与 DMA",
+      "steps": [
+        "区分提出请求、响应、服务和恢复",
+        "中断列保存现场与向量取址",
+        "DMA 列初始化、传输与结束通知"
+      ],
+      "pitfall": "DMA 传输期间 CPU 仍可能因争用总线被短暂停顿；屏蔽与优先级是两个条件",
+      "video": "程序中断与 DMA"
+    },
+    "operating-system-1-1": {
+      "title": "进程状态与线程",
+      "steps": [
+        "画就绪、运行、阻塞及转换边",
+        "给时间线上的每个事件标触发原因",
+        "按地址空间和执行现场区分进程与线程"
+      ],
+      "pitfall": "阻塞结束通常先变就绪；线程共享进程资源但各有栈和寄存器现场",
+      "video": "进程状态与转换、线程模型",
+      "supplement": [
+        {
+          "label": "操作系统基础",
+          "body": "系统调用通过受控入口进入内核态，返回可恢复用户态。内核调用可能由原进程继续执行，进程切换则更换执行上下文。复习还应区分链接、装入、程序运行时的地址空间，以及宏内核、微内核与虚拟机。"
+        }
+      ]
+    },
+    "operating-system-1-2": {
+      "title": "处理机调度",
+      "steps": [
+        "先写到达、服务和优先级",
+        "按调度规则模拟时间轴",
+        "从首次运行和完成时刻算响应、等待与周转"
+      ],
+      "pitfall": "带权周转时间用周转时间除以服务时间；抢占时只比较当前剩余时间和题设策略",
+      "video": "FCFS、SJF、HRRN 与 RR"
+    },
+    "operating-system-2-1": {
+      "title": "信号量与经典同步问题",
+      "steps": [
+        "将共享区画成资源和事件",
+        "给 empty、full、mutex 写初值",
+        "逐行检查 P/V 的先后与阻塞后持有的资源"
+      ],
+      "pitfall": "先持有 mutex 再等资源可能阻塞其他进程释放该资源；临界区外的耗时动作应单独考虑",
+      "video": "信号量及生产者—消费者",
+      "supplement": [
+        {
+          "label": "进程通信和条件变量",
+          "body": "共享内存需要额外同步；管道按读写语义交换数据。等待条件变量通常释放锁，唤醒后重新获取锁，并在循环中重查谓词。"
+        }
+      ]
+    },
+    "operating-system-2-2": {
+      "title": "死锁与银行家算法",
+      "steps": [
+        "从 Max 和 Allocation 算 Need",
+        "逐轮查 Need≤Work 并回收模拟完成进程的 Allocation",
+        "新请求先试分配再验安全"
+      ],
+      "pitfall": "安全序列可有多个；不安全状态不等于已经死锁",
+      "video": "死锁与银行家算法"
+    },
+    "operating-system-3-1": {
+      "title": "分页、分段与地址转换",
+      "steps": [
+        "分页用除法拆页号与偏移",
+        "先查 TLB 或页表，再拼物理块号与偏移",
+        "分段先判偏移越界再加段基址"
+      ],
+      "pitfall": "页大小与页表项大小承担不同的换算；TLB 未命中不必然缺页",
+      "video": "基本分页、地址变换与段页式",
+      "supplement": [
+        {
+          "label": "装入和连续内存管理",
+          "body": "运行前确定位置可使用静态重定位；动态重定位依赖运行时地址转换。外部碎片是分散的空闲间隙，内部碎片是已分配单元内未使用的空间。"
+        }
+      ]
+    },
+    "operating-system-3-2": {
+      "title": "虚拟内存与页面置换",
+      "steps": [
+        "写初始页框和置换规则",
+        "逐次访问更新驻留页和最近使用状态",
+        "数缺页次数，再按题设时延做加权"
+      ],
+      "pitfall": "首次装入空闲页框也算缺页；FIFO 命中时通常不改装入顺序",
+      "video": "请求分页与页面置换",
+      "supplement": [
+        {
+          "label": "工作集和抖动",
+          "body": "工作集描述进程近期访问的页面，驻留集描述实际在内存中的页面。工作集容纳不下时，页面可能频繁在内外存间交换。"
+        }
+      ]
+    },
+    "operating-system-4-1": {
+      "title": "文件组织与目录",
+      "steps": [
+        "从路径逐层解析目录项",
+        "区分文件名与索引结点",
+        "按连续、链接或索引结构求目标数据块和读盘次数"
+      ],
+      "pitfall": "打开文件与读数据可能使用不同缓存；硬链接共享索引结点，符号链接保存路径",
+      "video": "文件目录与文件的组织",
+      "supplement": [
+        {
+          "label": "打开文件与权限",
+          "body": "打开后通常经进程的描述符查系统打开文件结构。路径解析、权限判断和读写数据是不同步骤；硬链接通过共同的索引结点指向同一个文件。"
+        }
+      ]
+    },
+    "operating-system-4-2": {
+      "title": "外存分配与空闲空间管理",
+      "steps": [
+        "列出每级索引可容纳的块数",
+        "用逻辑块号定位直接、一级和二级索引区",
+        "再用位示图求盘块号和余量"
+      ],
+      "pitfall": "区分数据容量与索引块本身大小；位示图的位号从 0 还是从 1 依题设",
+      "video": "外存分配与空闲盘块管理"
+    },
+    "operating-system-5-1": {
+      "title": "I/O 控制与缓冲",
+      "steps": [
+        "画设备、缓冲区和进程三条时间线",
+        "按题设标注可重叠步骤",
+        "分别写首次完成耗时和稳定阶段周期"
+      ],
+      "pitfall": "单、双缓冲的瓶颈取决于重叠条件；设备忙与 CPU 忙不是同一状态",
+      "video": "输入输出控制、假脱机与缓冲区",
+      "supplement": [
+        {
+          "label": "设备独立性与假脱机",
+          "body": "设备驱动落实具体控制，设备独立性层提供统一接口。假脱机可用磁盘排队，由后台进程依次访问独占设备，例如打印机。"
+        }
+      ]
+    },
+    "operating-system-5-2": {
+      "title": "磁盘调度算法",
+      "steps": [
+        "给请求画磁道数轴",
+        "记录初始磁头和方向",
+        "列完整服务路线并累加相邻距离"
+      ],
+      "pitfall": "SCAN 与 LOOK 是否走到端点不同；循环返回是否计入总移动量以题设为准",
+      "video": "磁盘调度算法"
+    },
+    "computer-network-1-1": {
+      "title": "网络体系结构与性能指标",
+      "steps": [
+        "给数据单元标层次和封装头",
+        "把端到端路经拆成链路",
+        "分别计算发送、传播、排队与处理时间"
+      ],
+      "pitfall": "Mbps 用 bit/s，报文大小常给字节；存储转发和流水转发的首末分组时间不同",
+      "video": "交换方式、性能指标与分层模型"
+    },
+    "computer-network-1-2": {
+      "title": "物理层编码与传输介质",
+      "steps": [
+        "画码元时钟和波形",
+        "由每个码元可区分的状态求承载位数",
+        "检查是否有带宽或信噪比限制"
+      ],
+      "pitfall": "码元速率和比特率单位不同；香农公式用线性信噪比",
+      "video": "编码与调制、传输介质",
+      "supplement": [
+        {
+          "label": "介质与信道复用",
+          "body": "比较双绞线、光纤和无线时，关注距离、衰减、抗干扰与共享方式。频分划频段，时分轮流占用时隙，波分区分光信号的波长。"
+        }
+      ]
+    },
+    "computer-network-2-1": {
+      "title": "差错控制与滑动窗口",
+      "steps": [
+        "CRC 先补位再模 2 除",
+        "窗口题画序号循环和 ACK 时间线",
+        "按协议确认收到哪些帧、需要重传哪些帧"
+      ],
+      "pitfall": "GBN 通常累积确认，SR 可单独确认；序号空间必须满足协议窗口约束",
+      "video": "滑动窗口、GBN 与选择重传"
+    },
+    "computer-network-2-2": {
+      "title": "以太网、交换与 VLAN",
+      "steps": [
+        "先写入端口学习的源地址",
+        "按目的地址、端口和 VLAN 决定转发、过滤或泛洪",
+        "最后更新转发表"
+      ],
+      "pitfall": "二层交换机从源 MAC 学习；泛洪只能去同一 VLAN 的合适端口",
+      "video": "局域网、以太网交换机与 VLAN",
+      "supplement": [
+        {
+          "label": "共享介质与无线局域网",
+          "body": "共享半双工以太网用 CSMA/CD 检测碰撞；交换机全双工链路没有这种冲突。802.11 的 CSMA/CA 用避让机制降低碰撞概率，隐藏站可结合 RTS/CTS 理解。"
+        }
+      ]
+    },
+    "computer-network-3-1": {
+      "title": "IP 地址、子网与 CIDR",
+      "steps": [
+        "将 IPv4 地址与掩码做按位与",
+        "求网络地址、广播地址和可用范围",
+        "转发时匹配前缀并选最长一项"
+      ],
+      "pitfall": "聚合的地址块要连续且对齐；常规主机地址计数还需检查题设的特殊前缀",
+      "video": "子网掩码与 CIDR",
+      "supplement": [
+        {
+          "label": "分片与 IPv6",
+          "body": "IPv4 分片偏移以 8 字节为单位，除末片外数据长度须按此对齐。IPv6 路由器不做中途分片，需要时由源端处理。"
+        }
+      ]
+    },
+    "computer-network-3-2": {
+      "title": "路由协议与网络层辅助协议",
+      "steps": [
+        "静态转发先最长匹配",
+        "动态路由题区分距离向量和链路状态",
+        "逐跳标出目的 IP、下一跳和 ARP 查询对象"
+      ],
+      "pitfall": "同一 IP 包逐跳更换链路层地址；跨网段的发送端通常解析网关 MAC",
+      "video": "RIP、OSPF 和网络层辅助协议",
+      "supplement": [
+        {
+          "label": "ARP、DHCP、ICMP 和 NAT",
+          "body": "ARP 解析本地链路 MAC；DHCP 提供地址等配置信息；ICMP 报告差错或用于诊断；NAT 映射可能同时依赖地址和端口。"
+        }
+      ]
+    },
+    "computer-network-4-1": {
+      "title": "UDP、TCP 与可靠传输",
+      "steps": [
+        "按字节画 TCP 序号和 ACK 序号",
+        "把建立、传数据与释放分开",
+        "有丢包时标出重复 ACK、重传与新累计确认"
+      ],
+      "pitfall": "SYN 和 FIN 各占一个序号；纯 ACK 通常不占；ACK 表示下一期望字节",
+      "video": "TCP 可靠传输与连接管理",
+      "supplement": [
+        {
+          "label": "连接终止",
+          "body": "用各自初始序号为两个方向分别编号。常见关闭流程中，主动关闭方的 TIME_WAIT 便于在末次 ACK 丢失后对重传的 FIN 再次确认。"
+        }
+      ]
+    },
+    "computer-network-4-2": {
+      "title": "流量控制与拥塞控制",
+      "steps": [
+        "分别列 rwnd、cwnd、ssthresh",
+        "按每轮事件更新窗口",
+        "用题设的最小窗口与已在途字节求可发送量"
+      ],
+      "pitfall": "接收窗口对应接收缓存，拥塞窗口对应网络状况；超时与重复 ACK 的处理需按题设版本",
+      "video": "TCP 流量控制和拥塞控制"
+    },
+    "computer-network-5-1": {
+      "title": "DNS 与 HTTP",
+      "steps": [
+        "列出本地缓存、递归方和依次查询的服务器",
+        "按连接建立、请求响应、对象并行情况累计 RTT"
+      ],
+      "pitfall": "DNS 命中缓存可省略外部查询；HTTP 是否持久及能否并行会改变计算",
+      "video": "DNS 解析过程和 HTTP"
+    },
+    "computer-network-5-2": {
+      "title": "邮件、FTP 与常见应用协议",
+      "steps": [
+        "画发送者、邮件服务器和接收者",
+        "分别标 SMTP、POP3 或 IMAP",
+        "FTP 题把控制连接和数据连接分开"
+      ],
+      "pitfall": "FTP 主动与被动模式的数据连接发起方不同；SMTP 负责提交与转发邮件",
+      "video": "FTP 以及电子邮件协议"
+    }
   }
 };
