@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>结构实验室 · 数据结构可视化课程</title>
+  <meta name="description" content="通过可以暂停、回放和编辑数据的实验，学习常见数据结构与算法。">
+  <meta name="theme-color" content="#123c31">
+  <link rel="stylesheet" href="styles.css">
+  <script src="curriculum.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">跳转到课程内容</a>
+  <aside class="sidebar" id="sidebar">
+    <a class="brand" href="#sorting"><span class="brand-mark" data-icon="logo"></span><span><strong>结构实验室</strong><small>STRUCTURE LAB</small></span></a>
+    <nav id="course-nav" aria-label="课程目录"></nav>
+    <section class="progress-card" aria-label="学习进度">
+      <div><span data-icon="book"></span><strong>学习进度</strong><span id="progress-count"></span></div>
+      <div class="progress-track"><span id="progress-fill"></span></div>
+      <p id="progress-message">完成实验，记录你的学习进度。</p>
+    </section>
+  </aside>
+  <div class="page">
+    <header class="topbar">
+      <div class="breadcrumbs">
+        <button id="menu-button" class="icon-button menu-button" aria-label="打开课程目录" aria-controls="sidebar" aria-expanded="false" data-icon="menu"></button>
+        <span class="breadcrumb-icon" data-icon="layout"></span><span>可视化课程</span><span data-icon="chevron-right"></span><strong id="breadcrumb-topic">冒泡排序</strong>
+      </div>
+      <button id="shortcuts" class="quiet-button"><span data-icon="keyboard"></span><span>快捷键</span></button>
+    </header>
+    <main id="main">
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="hero-copy">
+          <span class="hero-kicker"><i></i> 交互式数据结构课程</span>
+          <h1 id="hero-title">看见算法，理解数据结构。</h1>
+          <p>亲手操作数组、链表、树与图，看每一步如何改变数据。</p>
+          <a href="#lesson" id="hero-action">进入实验 <span data-icon="arrow-down"></span></a>
+        </div>
+        <div class="hero-visual" aria-hidden="true">
+          <canvas id="hero-tree" width="750" height="420"></canvas>
+        </div>
+      </section>
+      <section class="lesson" id="lesson" aria-labelledby="lesson-title">
+        <div class="lesson-heading">
+          <div>
+            <div class="eyebrow"><span></span><span id="topic-category"></span></div>
+            <h2 id="lesson-title" tabindex="-1"></h2>
+            <p id="lesson-summary"></p>
+          </div>
+          <button class="quiet-button completion" id="complete-button"><span data-icon="check-circle"></span><span>标记为已学</span></button>
+        </div>
+        <div class="workspace">
+          <section class="panel experiment" aria-labelledby="experiment-title">
+            <header class="panel-header">
+              <h3 id="experiment-title"><span class="panel-icon" data-icon="activity"></span>可视化演示</h3>
+              <span class="step-count" id="step-count"></span>
+            </header>
+            <div id="stage" class="stage"></div>
+            <div class="legend" id="legend"></div>
+            <div class="playback">
+              <div class="playback-main">
+                <button class="play-button" id="play" aria-label="播放"><span data-icon="play"></span><span id="play-label">播放</span></button>
+                <button class="icon-button" id="previous" aria-label="上一步" title="上一步（←）" data-icon="back"></button>
+                <button class="icon-button" id="next" aria-label="下一步" title="下一步（→）" data-icon="next"></button>
+                <button class="icon-button" id="reset" aria-label="回到起点" title="回到起点（R）" data-icon="reset"></button>
+              </div>
+              <label class="speed"><span data-icon="timer"></span><span>速度</span>
+                <select id="speed" aria-label="播放速度"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select>
+              </label>
+            </div>
+            <div class="timeline"><label class="sr-only" for="seek">实验进度</label><input id="seek" type="range" min="0" max="1" value="0"></div>
+            <div class="data-tools" id="data-tools"></div>
+            <p id="input-message" class="input-message" role="status" hidden></p>
+          </section>
+          <div class="details">
+            <section class="panel code-panel" aria-labelledby="code-title">
+              <header class="panel-header">
+                <h3 id="code-title"><span class="panel-icon" data-icon="code"></span>算法伪代码</h3>
+                <span class="code-tag">PSEUDOCODE</span>
+              </header>
+              <ol id="code-lines" class="code-lines"></ol>
+            </section>
+            <section class="panel step-panel" aria-labelledby="step-title">
+              <header class="panel-header">
+                <h3 id="step-title"><span class="panel-icon" data-icon="bulb"></span>当前步骤</h3>
+              </header>
+              <p id="step-description" aria-live="polite"></p>
+              <div id="step-metrics" class="metrics"></div>
+            </section>
+          </div>
+        </div>
+        <section class="panel notes" aria-labelledby="notes-title">
+          <header class="panel-header"><h3 id="notes-title"><span class="panel-icon" data-icon="book"></span>课程笔记</h3></header>
+          <div class="notes-content"><div id="note-copy"></div><dl id="complexity"></dl></div>
+        </section>
+        <a id="next-lesson" class="next-lesson"></a>
+      </section>
+    </main>
+    <footer>结构实验室 · 数据结构与算法</footer>
+  </div>
+  <dialog id="shortcut-dialog">
+    <div class="dialog-heading"><h2>实验快捷键</h2><form method="dialog"><button class="icon-button" aria-label="关闭" data-icon="close"></button></form></div>
+    <dl><div><dt>播放或暂停</dt><dd><kbd>Space</kbd></dd></div><div><dt>上一步 / 下一步</dt><dd><kbd>←</kbd> <kbd>→</kbd></dd></div><div><dt>回到起点</dt><dd><kbd>R</kbd></dd></div></dl>
+  </dialog>
+</body>
+</html>
