@@ -42,6 +42,10 @@ const codeFor = {
   "quick-sort": ["if lo >= hi: return", "pivot = A[hi]; boundary = lo", "for i = lo to hi − 1: compare A[i] with pivot", "  if A[i] < pivot: swap(A[i], A[boundary]); boundary++", "swap(A[boundary], A[hi])", "quicksort(lo, boundary − 1)", "quicksort(boundary + 1, hi)"],
   "merge-sort": ["if lo >= hi: return", "mid = floor((lo + hi) / 2)", "sort(lo, mid); sort(mid + 1, hi)", "copy the two sorted halves", "compare the heads; take left on ties", "write the selected value to A[k]", "repeat until both halves are exhausted"],
   "heap-sort": ["for i = floor(n / 2) − 1 down to 0: siftDown(i, n)", "heap is ready", "for end = n − 1 down to 1:", "  swap(A[0], A[end]); shrink heap to end", "  siftDown(0, end)", "siftDown: find largest of parent and children", "  if a child is larger: swap and continue"],
+  "insertion-sort": ["for i = 1 to n − 1:", "  key = A[i]; j = i", "  while j > 0 and A[j − 1] > key:", "    A[j] = A[j − 1]; j = j − 1", "  A[j] = key"],
+  "selection-sort": ["for start = 0 to n − 2:", "  min = start", "  for i = start + 1 to n − 1: compare A[i] with A[min]", "    if A[i] < A[min]: min = i", "  if min != start: swap(A[start], A[min])"],
+  "shell-sort": ["for gap = floor(n / 2), halving until 1:", "  for i = gap to n − 1: key = A[i]; j = i", "    while j >= gap and A[j − gap] > key:", "      A[j] = A[j − gap]; j = j − gap", "    A[j] = key", "  gap = floor(gap / 2)"],
+  "radix-sort": ["offset = max(0, −min(A))", "for place = 1, 10, 100, …:", "  append each value to bucket[digit(value + offset, place)]", "  collect buckets from 0 to 9 in FIFO order", "  A = collected values"],
   find: ["for each element from the start:", "  if element == target: return position", "return not found"],
   read: ["return A[index]"],
   "array-add": ["shift A[index..n−1] right by one", "A[index] = value"],
@@ -65,7 +69,13 @@ const codeFor = {
   dfs: ["visit(start)", "if vertex is unseen:", "  mark and record vertex", "  recursively visit unseen neighbors"],
 };
 
-const sortAlgorithms = { sorting: bubble, "quick-sort": quickSort, "merge-sort": mergeSort, "heap-sort": heapSort };
+const sortAlgorithms = {
+  sorting: bubble, "quick-sort": quickSort, "merge-sort": mergeSort, "heap-sort": heapSort,
+  "insertion-sort": insertionSort, "selection-sort": selectionSort, "shell-sort": shellSort, "radix-sort": radixSort,
+};
+const writeSorts = new Set(["merge-sort", "insertion-sort", "shell-sort"]);
+const sortMetrics = id => id === "radix-sort" ? { 分配: 0, 收集: 0 } : { 比较: 0, [writeSorts.has(id) ? "写入" : "交换"]: 0 };
+const sortLimit = id => id === "radix-sort" ? 999 : 99;
 const byId = Object.fromEntries(lessons.map(lesson => [lesson.id, lesson]));
 const restored = (() => {
   try {
@@ -124,17 +134,28 @@ function drawChart(f) {
   const scale = value => (value - low) / span;
   const scales = [...new Set([low, low + span / 4, low + span / 2, high - span / 4, high, 0])]
     .filter(value => value === 0 || Math.abs(value) >= span * .09);
-  const intervalLabel = f.range ? `<div class="chart-context"><span>当前区间 <b>[${f.range.join(", ")}]</b></span>${
-    f.pivot != null ? `<span class="pivot-chip">基准 <b>${f.data[f.pivot]}</b></span>` : ""
-  }${f.splitAt != null ? `<span>切分位置 <b>${f.splitAt}</b></span>` : ""}</div>` : "";
+  const context = [
+    f.range ? ["当前区间", `[${f.range.join(", ")}]`] : null,
+    f.pivot != null ? ["基准", f.data[f.pivot], "pivot-chip"] : null,
+    f.candidate != null ? ["候选最小值", f.data[f.candidate], "pivot-chip"] : null,
+    f.splitAt != null ? ["切分位置", f.splitAt] : null,
+    f.gap != null ? ["增量", f.gap] : null,
+    f.group ? ["当前组下标", f.group.join("、")] : null,
+    f.key != null ? ["暂存值", f.key, "pivot-chip"] : null,
+  ].filter(Boolean);
+  const intervalLabel = context.length ? `<div class="chart-context">${context.map(([name, value, css = ""]) =>
+    `<span class="${css}">${name} <b>${value}</b></span>`).join("")}</div>` : "";
   const columns = f.data.map((value, i) => {
-    const rangeClass = f.range && i >= f.range[0] && i <= f.range[1] ? "in-range" : "";
+    const inRange = (f.range && i >= f.range[0] && i <= f.range[1]) || f.group?.includes(i);
     const splitClass = f.splitAt === i ? "split-edge" : "";
+    const css = `chart-column ${inRange ? "in-range" : ""} ${splitClass}`;
+    if (f.hole === i) return `<div class="${css}"><span class="chart-hole">空位</span><span class="chart-index">${i}</span></div>`;
     const written = f.written && i >= f.written[0] && i <= f.written[1] ? "written" : "";
-    const classes = [written, status(f, i), f.pivot === i ? "pivot" : "", value < 0 ? "negative" : "", Math.abs(value) / span < .13 ? "low" : ""];
-    return `<div class="chart-column ${rangeClass} ${splitClass}"><div class="chart-bar ${classes.join(" ")}" style="--bottom:${scale(Math.min(value, 0))};--height:${Math.abs(value) / span}"><b>${value}</b></div><span class="chart-index">${i}</span></div>`;
+    const classes = [written, status(f, i), f.pivot === i || f.candidate === i ? "pivot" : "", value < 0 ? "negative" : "", Math.abs(value) / span < .13 ? "low" : ""];
+    return `<div class="${css}"><div class="chart-bar ${classes.join(" ")}" style="--bottom:${scale(Math.min(value, 0))};--height:${Math.abs(value) / span}"><b>${value}</b></div><span class="chart-index">${i}</span></div>`;
   });
-  return `${intervalLabel}<div class="chart" aria-label="从左到右：${f.data.join("、")}">
+  const visualValues = f.data.map((value, i) => f.hole === i ? "空位" : value);
+  return `${intervalLabel}<div class="chart" aria-label="从左到右：${visualValues.join("、")}">
     <div class="chart-scale">${scales.map(value => `<span style="--p:${scale(value)}">${value}</span>`).join("")}</div>
     <div class="chart-lanes" style="--columns:${f.data.length}">
       <div class="chart-grid" aria-hidden="true">${scales.map(value => `<i class="${value === 0 ? "zero-line" : ""}" style="--p:${scale(value)}"></i>`).join("")}</div>
@@ -162,6 +183,17 @@ function drawHeap(f) {
   });
   const edges = nodes.slice(1).map(({ id }) => [Math.floor((id - 1) / 2), id]);
   return summary + `<div class="heap-diagram">${drawNodes(f, { nodes, edges, width: 432, height: nodes.at(-1).y + 24 })}</div>` + drawChart(f);
+}
+
+function drawRadix(f) {
+  if (!f.radix) return drawChart(f);
+  const { digitName, offset, buckets, read, bucket, output } = f.radix;
+  return `<div class="chart-context"><span>当前位 <b>${digitName}</b></span><span>分桶键 <b>${offset ? `原值 + ${offset}` : "原值"}</b></span></div>
+    ${drawChart(f)}
+    <div class="radix-grid" aria-label="十个基数桶">${buckets.map((values, digit) => `<div class="radix-bucket ${bucket === digit ? "active" : ""}">
+      <strong>${digit} 号桶</strong><div>${values.map((value, i) => `<b class="${i < read[digit] ? "consumed" : ""}">${value}</b>`).join("") || "<small>空</small>"}</div>
+    </div>`).join("")}</div>
+    <div class="build-sequences">${segmentRows([["收集顺序", output]])}</div>`;
 }
 
 function drawSequence(f) {
@@ -243,17 +275,16 @@ function drawRebuild(f) {
 
 function drawStage(f) {
   switch (topic.id) {
-    case "sorting":
-    case "quick-sort": return drawChart(f);
     case "merge-sort": return drawMerge(f);
     case "heap-sort": return drawHeap(f);
+    case "radix-sort": return drawRadix(f);
     case "graph": return drawNodes(f, graph);
     case "tree": return drawNodes(f, treeLayout([bstRoot(f.data)]));
     case "rebuild": return drawRebuild(f);
     case "traversal": return drawNodes(f, treeLayout([f.data]));
     case "huffman": return drawHuffman(f);
     case "hash": return drawHash(f);
-    default: return drawSequence(f);
+    default: return Object.hasOwn(sortAlgorithms, topic.id) ? drawChart(f) : drawSequence(f);
   }
 }
 
@@ -262,7 +293,7 @@ function renderStep() {
   $("stage").innerHTML = drawStage(f);
   $("step-count").textContent = `步骤 ${String(step).padStart(2, "0")} / ${String(frames.length - 1).padStart(2, "0")}`;
   $("step-description").textContent = f.message;
-  const metrics = f.metrics || (Object.hasOwn(sortAlgorithms, topic.id) ? { 比较: 0, [topic.id === "merge-sort" ? "写回" : "交换"]: 0 } : f.output ? { 已记录: f.output.length } : {});
+  const metrics = f.metrics || (Object.hasOwn(sortAlgorithms, topic.id) ? sortMetrics(topic.id) : f.output ? { 已记录: f.output.length } : {});
   $("step-metrics").innerHTML = Object.entries(metrics).map(([key, value]) => `<span>${key}<b>${value}</b></span>`).join("");
   $("step-metrics").hidden = !Object.keys(metrics).length;
   Array.from($("code-lines").children).forEach((item, i) => {
@@ -343,11 +374,12 @@ const field = (id, label, value, options = "") => `<label class="values-label">$
 const numberField = (id, label, defaultValue) => `<label>${label}<input id="${id}" inputmode="numeric" value="${defaultValue}" size="3" maxlength="3"></label>`;
 
 function toolsFor(id) {
+  if (Object.hasOwn(sortAlgorithms, id)) {
+    const limit = sortLimit(id);
+    const options = `maxlength="80" aria-label="排序数据" title="输入 2–10 个 −${limit} 到 ${limit} 的整数"`;
+    return field("values", "数据", topic.seed.join(", "), options) + button("apply", "应用数据") + button("random", "随机数据", "shuffle");
+  }
   switch (id) {
-    case "sorting":
-    case "quick-sort":
-    case "merge-sort":
-    case "heap-sort": return field("values", "数据", topic.seed.join(", "), 'maxlength="80" aria-label="排序数据" title="输入 2–10 个 −99 到 99 的整数"') + button("apply", "应用数据") + button("random", "随机数据", "shuffle");
     case "rebuild": return `<label>已知 <select id="mode">${["pre", "post", "level"].map(kind => `<option value="${kind}">${orderNames[kind]} + 中序</option>`).join("")}</select></label>${field("order", "<span id='order-label'>先序</span>", buildDefaults.pre, 'maxlength="42"')}${field("inorder", "中序", buildDefaults.in, 'maxlength="42"')}${button("rebuild", "还原二叉树")}`;
     case "traversal": return `<label>遍历 <select id="mode">${Object.entries(orderNames).map(([key, name]) => `<option value="${key}">${name}</option>`).join("")}</select></label>${field("level-input", "层序建树", treeExample.map(x => x ?? "#").join(" "), 'maxlength="80" title="用 # 表示空位"')}${button("walk", "应用树形")}`;
     case "huffman": return field("symbols", "符号:权值", "A:5 B:9 C:12 D:13 E:16 F:45", 'maxlength="60"') + button("encode", "构造哈夫曼树");
@@ -446,21 +478,22 @@ function openTopic(id) {
   $("complexity").innerHTML = Object.entries(topic.complexity).map(([label, value]) => `<div><dt>${label}</dt><dd>${value}</dd></div>`).join("");
   const sorting = Object.hasOwn(sortAlgorithms, topic.id);
   const legend = sorting
-    ? [["", "待处理"], ["active", "正在比较"], ["changed", topic.id === "merge-sort" ? "正在写回" : "交换"], ["done", "已就位"]]
+    ? [["", "待处理"], ["active", topic.id === "radix-sort" ? "正在分桶 / 收集" : "正在比较"], ["done", "已就位"]]
     : [["", "待处理"], ["active", "当前结点 / 元素"], ["changed", "变化"], ["done", "已记录 / 找到"]];
+  if (sorting && topic.id !== "radix-sort") legend.splice(2, 0, ["changed", writeSorts.has(topic.id) ? "正在写入" : "交换"]);
   if (topic.id === "quick-sort") legend.push(["pivot", "基准"]);
+  if (topic.id === "selection-sort") legend.push(["pivot", "候选最小值"]);
   if (topic.id === "merge-sort") legend.push(["written", "已写回当前段"]);
   $("legend").innerHTML = legend.map(([style, label]) => `<span class="legend-item"><i class="${style}"></i>${label}</span>`).join("");
-  switch (topic.id) {
-    case "sorting":
-    case "quick-sort":
-    case "merge-sort":
-    case "heap-sort": runSort(topic.seed); break;
-    case "rebuild": runRebuild(); break;
-    case "traversal": runTraversal(true); break;
-    case "huffman": runHuffman(); break;
-    case "graph": runGraph(); break;
-    default: runOperation("restore");
+  if (sorting) runSort(topic.seed);
+  else {
+    switch (topic.id) {
+      case "rebuild": runRebuild(); break;
+      case "traversal": runTraversal(true); break;
+      case "huffman": runHuffman(); break;
+      case "graph": runGraph(); break;
+      default: runOperation("restore");
+    }
   }
   renderNav();
 }
@@ -480,14 +513,17 @@ $("data-tools").addEventListener("click", event => {
     switch (action) {
       case "apply": {
         const values = tokens($("values").value.replace(/[−－]/g, "-"));
-        if (values.length < 2 || values.length > maxItems || values.some(x => !/^[+-]?\d{1,2}$/.test(x))) {
-          throw new Error("请输入 2–10 个 −99 到 99 的整数，使用空格或逗号分隔。");
+        const limit = sortLimit(topic.id);
+        const digits = String(limit).length;
+        if (values.length < 2 || values.length > maxItems || values.some(x => !/^[+-]?\d+$/.test(x) || x.replace(/^[+-]/, "").length > digits)) {
+          throw new Error(`请输入 2–10 个 −${limit} 到 ${limit} 的整数，使用空格或逗号分隔。`);
         }
         runSort(values.map(Number));
         break;
       }
       case "random": {
-        const values = Array.from({ length: 8 }, () => 10 + Math.floor(Math.random() * 90));
+        const limit = sortLimit(topic.id);
+        const values = Array.from({ length: 8 }, () => 10 + Math.floor(Math.random() * (limit - 9)));
         $("values").value = values.join(", ");
         runSort(values);
         break;

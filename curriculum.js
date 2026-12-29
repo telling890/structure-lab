@@ -175,6 +175,139 @@ function heapSort(values) {
   return frames;
 }
 
+function insertionPasses(values, gaps, shell) {
+  const data = [...values];
+  const frames = [initial(data, shell
+    ? "先按增量分组，对每组做插入排序，再缩小增量。"
+    : "从第二项开始，暂存当前值，把它插入左侧已有序的部分。")];
+  let comparisons = 0;
+  let moves = 0;
+  const add = (line, message, extra) => frames.push(frame(data, line, message, {
+    metrics: { 比较: comparisons, 写入: moves }, ...extra,
+  }));
+  for (const gap of gaps) {
+    if (shell) add(0, `这一趟的增量为 ${gap}。相距 ${gap} 的下标属于同一个子序列。`, { gap });
+    for (let i = gap; i < data.length; i++) {
+      const key = data[i];
+      let hole = i;
+      const group = shell ? data.map((_, index) => index).filter(index => index % gap === i % gap) : null;
+      const state = shell ? { gap, group } : { range: [0, i] };
+      add(1, `暂存下标 ${i} 的值 ${key}，留下一个空位。`, { ...state, key, hole });
+      while (hole >= gap) {
+        const previous = hole - gap;
+        comparisons++;
+        add(2, `比较暂存值 ${key} 与下标 ${previous} 的 ${data[previous]}。`, {
+          ...state, key, hole, active: [previous],
+        });
+        if (data[previous] <= key) break;
+        data[hole] = data[previous];
+        moves++;
+        add(3, `将 ${data[previous]} 移到下标 ${hole}，空位移到下标 ${previous}。`, {
+          ...state, key, hole: previous, changed: [hole],
+        });
+        hole = previous;
+      }
+      data[hole] = key;
+      moves++;
+      add(4, `将暂存值 ${key} 写入下标 ${hole}。`, { ...state, changed: [hole] });
+    }
+    if (shell) add(5, `增量 ${gap} 的所有子序列都已排好。`, { gap });
+  }
+  add(-1, `排序完成。升序结果为 ${data.join("、")}。`, { done: data.map((_, i) => i) });
+  return frames;
+}
+
+function insertionSort(values) {
+  return insertionPasses(values, [1], false);
+}
+
+function shellSort(values) {
+  const gaps = [];
+  for (let gap = Math.floor(values.length / 2); gap >= 1; gap = Math.floor(gap / 2)) gaps.push(gap);
+  return insertionPasses(values, gaps, true);
+}
+
+function selectionSort(values) {
+  const data = [...values];
+  const frames = [initial(data, "从未排序区寻找最小值，再将它放到这一区间的开头。")];
+  const done = [];
+  let comparisons = 0;
+  let swaps = 0;
+  const add = (line, message, extra) => frames.push(frame(data, line, message, {
+    done: [...done], metrics: { 比较: comparisons, 交换: swaps }, ...extra,
+  }));
+  for (let start = 0; start < data.length - 1; start++) {
+    const range = [start, data.length - 1];
+    let min = start;
+    add(1, `在未排序区 [${range.join(", ")}] 先把 ${data[min]} 记为候选最小值。`, { range, candidate: min });
+    for (let i = start + 1; i < data.length; i++) {
+      comparisons++;
+      add(2, `比较下标 ${i} 的 ${data[i]} 与候选最小值 ${data[min]}。`, { range, candidate: min, active: [i] });
+      if (data[i] >= data[min]) continue;
+      min = i;
+      add(3, `更新候选最小值为 ${data[min]}（下标 ${min}）。`, { range, candidate: min });
+    }
+    const swapped = min !== start;
+    if (swapped) {
+      [data[start], data[min]] = [data[min], data[start]];
+      swaps++;
+    }
+    done.push(start);
+    add(4, swapped
+      ? `交换下标 ${start} 和 ${min}，最小值 ${data[start]} 就位。`
+      : `最小值 ${data[start]} 已经在下标 ${start}，直接确定位置。`, { range, changed: swapped ? [min] : [] });
+  }
+  done.push(data.length - 1);
+  add(-1, `排序完成。升序结果为 ${data.join("、")}。`, {});
+  return frames;
+}
+
+function radixSort(values) {
+  let data = [...values];
+  const offset = Math.max(0, -Math.min(...data));
+  const maxKey = Math.max(...data) + offset;
+  const frames = [initial(data, offset
+    ? `含负数，给每个值加 ${offset} 得到非负分桶键。显示和收集时保留原值。`
+    : "用原值作为十进制分桶键。先按个位分配，再按更高位反复处理。")];
+  let distributions = 0;
+  let collections = 0;
+  for (let place = 1; place <= Math.max(1, maxKey); place *= 10) {
+    const buckets = Array.from({ length: 10 }, () => []);
+    const output = [];
+    const read = Array(10).fill(0);
+    const digitName = ["个位", "十位", "百位", "千位"][Math.round(Math.log10(place))];
+    const add = (line, message, extra) => frames.push(frame(data, line, message, {
+      radix: { digitName, place, offset, buckets: structuredClone(buckets), read: [...read], output: [...output], ...extra },
+      active: extra?.active,
+      metrics: { 分配: distributions, 收集: collections },
+    }));
+    add(1, `从左到右读取当前顺序，用${digitName}上的数字把元素分到 0 至 9 号桶。`);
+    data.forEach((value, i) => {
+      const key = value + offset;
+      const digit = Math.floor(key / place) % 10;
+      buckets[digit].push(value);
+      distributions++;
+      add(2, `${offset ? `原值 ${value} 的分桶键是 ${key}，` : `${value} 的`}${digitName}为 ${digit}，放到 ${digit} 号桶尾。`, {
+        active: [i], bucket: digit,
+      });
+    });
+    buckets.forEach((bucket, digit) => {
+      for (const value of bucket) {
+        output.push(value);
+        read[digit]++;
+        collections++;
+        add(3, `从 ${digit} 号桶按入桶顺序取出 ${value}，接到收集序列末尾。`, { bucket: digit });
+      }
+    });
+    data = [...output];
+    add(4, `${digitName}处理完毕。下一轮使用本轮收集得到的顺序。`);
+  }
+  frames.push(frame(data, -1, `排序完成。升序结果为 ${data.join("、")}。`, {
+    done: data.map((_, i) => i), metrics: { 分配: distributions, 收集: collections },
+  }));
+  return frames;
+}
+
 function sequence(data, type, operation, value, index) {
   const frames = [initial(data, "查看当前结构，使用下方控件发起一个操作。")];
   const add = (line, message, extra) => frames.push(frame(data, line, message, extra));
@@ -526,29 +659,49 @@ const lessons = [
     summary: "比较广度优先搜索和深度优先搜索的访问顺序。",
     note: ["广度优先搜索用队列，优先访问离起点边数更少的结点。深度优先搜索沿一条路径探到底，再回溯探索剩余分支。", "图可能含环，需要记录已发现或已访问的结点。本实验按照字母顺序考虑邻居，改变邻居顺序可能改变合法的遍历结果。"],
     complexity: { 邻接表遍历: "O(V + E)", 辅助空间: "O(V)" } },
-  { id: "hash", name: "哈希表", group: "查找与排序", icon: "hash", seed: [7, 12, 21, 33, 45],
+  { id: "hash", name: "哈希表", group: "查找", icon: "hash", seed: [7, 12, 21, 33, 45],
     summary: "由键计算桶号，在同一个桶里处理哈希冲突。",
     note: ["哈希函数把键映射到有限数量的桶，本实验用取模，并用链地址法处理冲突。试着插入 17，观察它与 7、12 的关系。", "性能与哈希函数的分布和装载因子相关。固定 5 个桶适合观察冲突，真实实现通常随元素数量调整容量。"],
     complexity: { 分布均匀时查找: "O(1 + α)", 最坏查找: "O(n)" },
     bilibili: [["散列函数、冲突处理与平均查找长度", "BV13NwveLE1D"]] },
-  { id: "sorting", name: "冒泡排序", group: "查找与排序", icon: "sort", seed: [42, 18, 63, 29, 51, 35, 74, 24],
+  { id: "sorting", name: "冒泡排序", group: "排序算法", icon: "sort", seed: [42, 18, 63, 29, 51, 35, 74, 24],
     summary: "比较相邻元素，让较大的值在每轮移动到未排序区的末尾。",
     note: ["从左向右比较相邻元素。只有左值大于右值才交换，使较大的元素逐步移向右侧。一轮结束后，未排序区最右边的元素就位。", "若整轮没有交换，数组已经有序，可以提前结束。试着输入一个升序数组，看看比较和交换各有多少次。"],
     complexity: { 最好时间: "O(n)", 平均与最坏时间: "O(n²)", 额外空间: "O(1)", 稳定性: "稳定" },
     bilibili: [["冒泡排序与提前结束", "BV181421876R"]] },
-  { id: "quick-sort", name: "快速排序", group: "查找与排序", icon: "sort", seed: [34, 17, 62, 8, 41, 26, 55, 31],
+  { id: "quick-sort", name: "快速排序", group: "排序算法", icon: "sort", seed: [34, 17, 62, 8, 41, 26, 55, 31],
     summary: "选一个基准，把区间分成小于基准和大于等于基准的两部分。",
     note: ["本实验每轮选择当前区间最后一个元素作为基准，扫描后把它放到两个分区之间。基准一旦就位，后续只递归处理它的两侧。", "试试输入 1, 2, 3, 4, 5。末尾元素每次都是最大值，左右区间大小严重不均。含大量重复值时，这种二路划分也可能退化。"],
     complexity: { 平均时间: "O(n log n)", 最坏时间: "O(n²)", 递归栈: "平均 O(log n)，最坏 O(n)", 稳定性: "不稳定" },
     bilibili: [["快速排序", "BV1y4421Z7hK"]] },
-  { id: "merge-sort", name: "归并排序", group: "查找与排序", icon: "sort", seed: [38, 15, 62, 27, 15, 50, 33, 6],
+  { id: "merge-sort", name: "归并排序", group: "排序算法", icon: "sort", seed: [38, 15, 62, 27, 15, 50, 33, 6],
     summary: "递归二分，再用两个指针把有序子序列合并起来。",
     note: ["本实验演示自顶向下的递归归并。每次归并前把两段复制到辅助区，比较两段首个未取元素，再逐个写回主数组。", "遇到相等值时先取左段，保留它们在原数据中的相对顺序。辅助区保留源数据，因此逐个写回时，主数组中可以暂时出现重复或暂时缺少某个值。"],
     complexity: { 时间: "Θ(n log n)", 额外空间: "O(n)", 稳定性: "稳定（相等取左）" },
     bilibili: [["归并排序", "BV1em1oYTEFf"]] },
-  { id: "heap-sort", name: "堆排序", group: "查找与排序", icon: "tree", seed: [26, 18, 47, 9, 35, 54, 21, 40],
+  { id: "heap-sort", name: "堆排序", group: "排序算法", icon: "tree", seed: [26, 18, 47, 9, 35, 54, 21, 40],
     summary: "构造大顶堆，反复取出最大值，再让新的堆顶下沉。",
     note: ["数组的下标 i 对应完全二叉树的一个结点，其孩子下标为 2i+1 与 2i+2。本实验从最后一个非叶结点开始向前调整，建成大顶堆。", "排序时交换堆顶和堆区最后一个元素，再缩短堆区。每次下沉时和两个孩子中较大者交换，恢复大顶堆的条件。"],
     complexity: { 自底向上建堆: "O(n)", 排序最坏时间: "O(n log n)", 额外空间: "O(1)", 稳定性: "不稳定" },
     bilibili: [["堆与堆排序", "BV1HYtseiEQ8"]] },
+  { id: "insertion-sort", name: "直接插入排序", group: "排序算法", icon: "sort", seed: [42, 19, 64, 22, 36, 19, 75, 29],
+    summary: "暂存一个值，把比它大的元素依次右移，再将它放进空位。",
+    note: ["从下标 1 开始，把每个值插入它左边的有序前缀。每轮先暂存一个值，旧位置形成空位；左边的值每右移一次，空位就向左移一格。", "只移动严格大于暂存值的元素，相等元素不会跨越。试试接近升序的输入，观察需要移动多少次。"],
+    complexity: { 最好时间: "Θ(n)", 平均与最坏时间: "Θ(n²)", 额外空间: "O(1)", 稳定性: "稳定" },
+    bilibili: [["直接插入排序", "BV1tf421Q7eh"]] },
+  { id: "selection-sort", name: "简单选择排序", group: "排序算法", icon: "sort", seed: [56, 21, 43, 9, 36, 22, 62, 15],
+    summary: "扫完整个未排序区，找出最小值，再把它放到这一轮的目标位置。",
+    note: ["从左向右逐位确定最终值。候选最小值可能在扫描中更新多次，每轮最多交换一次。", "即便数组已有序，仍然要完整扫描每轮的未排序区。长距离交换可能改变相同键的相对顺序。"],
+    complexity: { 各种输入的比较次数: "n(n−1)/2", 时间: "Θ(n²)", 额外空间: "O(1)", 稳定性: "不稳定" },
+    bilibili: [["简单选择排序", "BV1kjsuenE8v"]] },
+  { id: "shell-sort", name: "希尔排序", group: "排序算法", icon: "sort", seed: [59, 20, 77, 13, 48, 32, 68, 25, 41, 17],
+    summary: "按递减增量做分组插入排序，最后用增量 1 完成全局排序。",
+    note: ["本实验采用 n/2 向下取整、再不断折半的增量序列。当前亮起的下标间距等于增量，每组独立执行插入排序。", "一趟结束时，同组已排序，数组整体仍可能无序。时间复杂度依赖增量序列，跨组移动也可能改变相同键的相对顺序。"],
+    complexity: { 本实验的最坏时间: "Θ(n²)", 额外空间: "O(1)", 稳定性: "不稳定" },
+    bilibili: [["希尔排序", "BV1bm42137UZ"]] },
+  { id: "radix-sort", name: "基数排序", group: "排序算法", icon: "array", seed: [170, 45, 75, 90, 802, 24, 2, 66],
+    summary: "从个位向高位排序。每一轮按当前数字分桶，再按顺序收集。",
+    note: ["从低位到高位处理十进制整数，同一个桶总是先入先出。当前数字相同时，下一轮处理前的相对次序得到保留。", "非负值直接用于分桶。若输入含负数，给所有值加上同一个偏移量作为分桶键。这个平移保留大小关系，页面仍显示原值。"],
+    complexity: { 时间: "Θ(d(n + 10))", 额外空间: "O(n + 10)", 稳定性: "稳定（桶内先进先出）" },
+    bilibili: [["基数排序", "BV1KrzrYeEDw"]] },
 ];
