@@ -63,11 +63,11 @@ function scoreQuestion(item, draft, marks) {
   return { parts, earned: parts.reduce((sum, part) => sum + part.earned, 0), pending: parts.reduce((sum, part) => sum + part.pending, 0) };
 }
 
-function questionResponse(item, draft, submitted, name) {
+function questionResponse(item, draft, submitted, name, order = [0, 1, 2, 3]) {
   if (item.kind === "choice") {
     return `<fieldset class="quiz-options" ${submitted ? "disabled" : ""}><legend class="sr-only">选择一个答案</legend>
-      ${item.options.map((option,i) => `<label class="quiz-option ${submitted && i === item.answer ? "right" : submitted && i === draft ? "wrong" : ""}">
-        <input type="radio" name="${name}" value="${i}" ${i === draft ? "checked" : ""}><span>${"ABCD"[i]}</span><span>${htmlText(option)}</span>
+      ${order.map((i, position) => `<label class="quiz-option ${submitted && i === item.answer ? "right" : submitted && i === draft ? "wrong" : ""}">
+        <input type="radio" name="${name}" value="${i}" ${i === draft ? "checked" : ""}><span>${"ABCD"[position]}</span><span>${htmlText(item.options[i])}</span>
       </label>`).join("")}
     </fieldset>`;
   }
@@ -79,9 +79,9 @@ function questionResponse(item, draft, submitted, name) {
   </label>`).join("")}</div>`;
 }
 
-function questionFeedback(item, draft, marks, score, gradeAction) {
+function questionFeedback(item, draft, marks, score, gradeAction, order = [0, 1, 2, 3]) {
   const state = score.pending ? "待自评" : score.earned === item.points ? "回答正确" : score.earned > 0 ? "部分正确" : "回答错误";
-  const heads = item.kind === "choice" ? ` · 答案 ${"ABCD"[item.answer]}` : ` · 已评 ${score.earned} / ${item.points} 分`;
+  const heads = item.kind === "choice" ? ` · 答案 ${"ABCD"[order.indexOf(item.answer)]}` : ` · 已评 ${score.earned} / ${item.points} 分`;
   const details = item.parts ? `<ol class="written-feedback">${item.parts.map(({ answer, points, rubric },i) => {
     const part = score.parts[i];
     const grade = part.pending ? `<label class="manual-score">按评分点自评

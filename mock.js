@@ -31,6 +31,19 @@ function formatExamTime(seconds) {
   return `${Math.floor(count / 60)}:${String(count % 60).padStart(2,"0")}`;
 }
 
+function examChoiceOrder(item) {
+  if (item.kind !== "choice") return undefined;
+  const seed = Array.from(item.stem).reduce((value, char) =>
+    (Math.imul(value, 31) + char.codePointAt(0)) >>> 0, 0);
+  const order = [0, 1, 2, 3];
+  // Keep display order stable across reloads without changing saved option IDs.
+  for (let i = order.length - 1; i > 0; i--) {
+    const j = (seed >>> (3 * i)) % (i + 1);
+    [order[i], order[j]] = [order[j], order[i]];
+  }
+  return order;
+}
+
 function startMock() {
   if (mocks.active) return;
   const minutes = Number($("mock-minutes").value);
@@ -142,6 +155,7 @@ function renderMock(focus = false) {
     return;
   }
   const item = quizById.get(paper.ids[attempt.cursor]);
+  const order = examChoiceOrder(item);
   const submitted = Boolean(attempt.submitted);
   const score = submitted ? scores[attempt.cursor] : null;
   const palette = `<section class="panel mock-palette"><h3>答题卡</h3><div>${paper.ids.map((id,i) => {
@@ -153,8 +167,8 @@ function renderMock(focus = false) {
   target.innerHTML = summary + `<div class="mock-workspace"><section class="panel practice-question">
     <div class="practice-kicker"><span>${item.subject.name} · ${problemTypes[item.kind]}</span><span>第 ${attempt.cursor + 1} / ${paper.ids.length} 题 · ${item.points} 分</span></div>
     <h3 id="mock-stem" tabindex="-1">${htmlText(item.title || item.stem)}</h3>${item.title ? `<p>${htmlText(item.stem)}</p>` : ""}
-    ${questionResponse(item, attempt.answers[item.id], submitted, "mock-answer")}
-    ${submitted ? questionFeedback(item, attempt.answers[item.id], attempt.marks[item.id], score, 'data-mock="manual"') : ""}
+    ${questionResponse(item, attempt.answers[item.id], submitted, "mock-answer", order)}
+    ${submitted ? questionFeedback(item, attempt.answers[item.id], attempt.marks[item.id], score, 'data-mock="manual"', order) : ""}
     <div class="practice-controls">
       <button class="quiet-button" data-mock="previous" ${attempt.cursor ? "" : "disabled"}>上一题</button>
       <button class="quiet-button" data-mock="next" ${attempt.cursor < paper.ids.length - 1 ? "" : "disabled"}>下一题</button>
