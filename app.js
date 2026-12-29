@@ -88,20 +88,21 @@ const restored = (() => {
 })();
 const completed = new Set(restored);
 const groups = [...new Set(lessons.map(lesson => lesson.group))];
-const collectionEpisodes = collectionGroups.flatMap(([group, entries]) => entries.map(([name, id, lesson]) => ({ group, name, id, lesson })));
+const collectionEpisodes = collectionGroups.flatMap(([group, entries]) => entries.map(([name, id, lesson, mode]) => ({ group, name, id, lesson, mode })));
 let topic;
 let frames;
 let step;
 let timer = null;
 let code;
 let traversalRoot;
-let catalogOpen = false;
+let pageView = "lesson";
+let graphModel;
 
 function renderNav() {
   const nav = $("course-nav");
   const previousTop = nav.scrollTop;
   nav.innerHTML = groups.map(group => `<section class="nav-group"><h2>${group}</h2>${
-    lessons.filter(lesson => lesson.group === group).map(lesson => `<a class="nav-item" href="#${lesson.id}" ${!catalogOpen && topic.id === lesson.id ? 'aria-current="page"' : ""}>${icon(lesson.icon)}<span>${lesson.name}</span><span class="nav-trailing">${completed.has(lesson.id) ? icon("check") : !catalogOpen && topic.id === lesson.id ? icon("chevron-right") : ""}</span></a>`).join("")
+    lessons.filter(lesson => lesson.group === group).map(lesson => `<a class="nav-item" href="#${lesson.id}" ${pageView === "lesson" && topic.id === lesson.id ? 'aria-current="page"' : ""}>${icon(lesson.icon)}<span>${lesson.name}</span><span class="nav-trailing">${completed.has(lesson.id) ? icon("check") : pageView === "lesson" && topic.id === lesson.id ? icon("chevron-right") : ""}</span></a>`).join("")
   }</section>`).join("");
   nav.scrollTop = previousTop;
   const selected = nav.querySelector("[aria-current]");
@@ -294,7 +295,7 @@ function drawStage(f) {
     case "merge-sort": return drawMerge(f);
     case "heap-sort": return drawHeap(f);
     case "radix-sort": return drawRadix(f);
-    case "graph": return drawNodes(f, graph);
+    case "graph": return drawTraversalGraph(f);
     case "tree": return drawNodes(f, treeLayout([bstRoot(f.data)]));
     case "rebuild": return drawRebuild(f);
     case "traversal": return drawNodes(f, treeLayout([f.data]));
@@ -402,7 +403,10 @@ function toolsFor(id) {
     case "rebuild": return `<label>已知 <select id="mode">${["pre", "post", "level"].map(kind => `<option value="${kind}">${orderNames[kind]} + 中序</option>`).join("")}</select></label>${field("order", "<span id='order-label'>先序</span>", buildDefaults.pre, 'maxlength="42"')}${field("inorder", "中序", buildDefaults.in, 'maxlength="42"')}${button("rebuild", "还原二叉树")}`;
     case "traversal": return `<label>遍历 <select id="mode">${Object.entries(orderNames).map(([key, name]) => `<option value="${key}">${name}</option>`).join("")}</select></label>${field("level-input", "层序建树", treeExample.map(x => x ?? "#").join(" "), 'maxlength="80" title="用 # 表示空位"')}${button("walk", "应用树形")}`;
     case "huffman": return field("symbols", "符号:权值", "A:5 B:9 C:12 D:13 E:16 F:45", 'maxlength="60"') + button("encode", "构造哈夫曼树");
-    case "graph": return `<label>方法 <select id="mode"><option value="bfs">广度优先 BFS</option><option value="dfs">深度优先 DFS</option></select></label><label>起点 <select id="origin">${graph.nodes.map(n => `<option>${n.id}</option>`).join("")}</select></label>`;
+    case "graph": return `<label>方法 <select id="mode"><option value="bfs">广度优先 BFS</option><option value="dfs">深度优先 DFS</option></select></label>
+      <label>起点 <select id="origin"></select></label><label>方向 <select id="graph-direction"><option value="undirected">无向</option><option value="directed">有向</option></select></label>
+      ${field("graph-vertices", "顶点", graphDefaults.vertices, 'maxlength="30"')}
+      ${field("graph-edges", "边", graphDefaults.edges, 'maxlength="160" title="例如 A-B B-C"')}${button("apply-graph", "应用图形")}`;
     case "array": return numberField("value", "值", 38) + numberField("index", "下标", 2) + button("read", "读取") + button("find", "查找") + button("add", "插入") + button("remove", "删除") + button("restore", "还原示例");
     case "linked": return numberField("value", "值", 45) + button("find", "查找") + button("add", "追加到尾") + button("restore", "还原示例");
     case "stack": return numberField("value", "值", 65) + button("add", "入栈") + button("remove", "出栈") + button("restore", "还原示例");
@@ -452,7 +456,17 @@ function runHuffman() {
   if (new Set(entries.map(([key]) => key)).size !== entries.length) throw new Error("每个符号只能出现一次。");
   setRun(huffman(entries), codeFor.huffman);
 }
-function runGraph() { setRun(walkGraph($("origin").value, $("mode").value), codeFor[$("mode").value]); }
+function runGraph(update = false) {
+  if (update) {
+    const model = parseGraph($("graph-vertices").value, $("graph-edges").value, $("graph-direction").value === "directed");
+    const start = $("origin").value;
+    $("origin").replaceChildren(...model.vertices.map(v => new Option(v, v)));
+    if (model.vertices.includes(start)) $("origin").value = start;
+    graphModel = model;
+  }
+  const mode = $("mode").value;
+  setRun(walkGraph($("origin").value, mode, graphModel), codeFor[mode]);
+}
 
 function runOperation(operation) {
   const id = topic.id;
@@ -487,17 +501,20 @@ function renderCatalog() {
     if (!items.length) return "";
     return `<section class="panel catalog-group"><h3>${key} <span>${items.length}</span></h3><ul>${items.map(entry =>
       `<li><a class="catalog-original" href="https://www.bilibili.com/video/${entry.id}" target="_blank" rel="noopener">${entry.name} ${icon("external")}</a>
-        <a class="catalog-practice" href="#${entry.lesson}">${byId[entry.lesson].name} ${icon("chevron-right")}</a></li>`).join("")}</ul></section>`;
+        <a class="catalog-practice" href="#${entry.lesson}${entry.mode ? `?mode=${entry.mode}` : ""}">${byId[entry.lesson].name} ${icon("chevron-right")}</a></li>`).join("")}</ul></section>`;
   }).join("") || "<p>没有匹配的分集。</p>";
 }
 
-function openCatalog() {
+function showView(view, title) {
   pause();
   topic ||= byId.sorting;
-  catalogOpen = true;
-  $("lesson").hidden = true;
-  $("collection").hidden = false;
-  $("breadcrumb-topic").textContent = "合集目录";
+  pageView = view;
+  for (const id of ["lesson", "collection", "review"]) $(id).hidden = id !== view;
+  $("breadcrumb-topic").textContent = title;
+}
+
+function openCatalog() {
+  showView("collection", "合集目录");
   document.title = "数据结构合集目录 · 结构实验室";
   $("collection-source").href = collectionSource;
   $("catalog-summary").textContent = `${collectionEpisodes.length} 个原视频入口，配合 ${lessons.length} 个互动实验学习。算法原理和代码分集可共用一个实验。`;
@@ -508,17 +525,35 @@ function openCatalog() {
   renderNav();
 }
 
-function openTopic(id) {
-  catalogOpen = false;
-  $("lesson").hidden = false;
-  $("collection").hidden = true;
+function openReview(params) {
+  showView("review", "408 复习");
+  document.title = "408 复习 · 结构实验室";
+  $("review-summary").textContent = `来自 tells-408 的 ${reviewSubjects.length} 科、${reviewTopics.length} 个考点，有自测题和对应的数据结构实验。`;
+  $("review-search").value = "";
+  const selected = renderReview(params);
+  renderNav();
+  return selected;
+}
+
+function openTopic(id, params = new URLSearchParams()) {
   topic = Object.hasOwn(byId, id) ? byId[id] : byId.sorting;
-  $("breadcrumb-topic").textContent = topic.name;
+  showView("lesson", topic.name);
   document.title = `${topic.name} · 结构实验室`;
   $("lesson-title").textContent = topic.name;
   $("topic-category").textContent = topic.group;
   $("lesson-summary").textContent = topic.summary;
   $("data-tools").innerHTML = toolsFor(topic.id);
+  const preset = params.get("mode");
+  const modeControl = $("lab-mode") || $("mode");
+  if (preset && modeControl && [...modeControl.options].some(option => option.value === preset)) {
+    modeControl.value = preset;
+    if (id === "expression" && preset === "postfix") $("lab-expression").value = "3 5 + 2 * 4 -";
+  }
+  if (id === "rebuild") {
+    $("order").value = buildDefaults[$("mode").value];
+    $("order").dataset.mode = $("mode").value;
+    $("order-label").textContent = orderNames[$("mode").value];
+  }
   const next = lessons[(lessons.indexOf(topic) + 1) % lessons.length];
   $("next-lesson").href = "#" + next.id;
   $("next-lesson").innerHTML = `下一课 · ${next.name} ${icon("chevron-right")}`;
@@ -535,6 +570,7 @@ function openTopic(id) {
       items.map(([name, id]) => `<a href="${base}${id}" target="_blank" rel="noopener">${name} ${icon("external")}</a>`).join("")
     }</div>`);
   }
+  $("note-copy").insertAdjacentHTML("beforeend", `<div class="lesson-sources"><a href="${reviewRouteFor(topic.id)}">${icon("book")} 对照 408 考点</a></div>`);
   $("complexity").innerHTML = Object.entries(topic.complexity).map(([label, value]) => `<div><dt>${label}</dt><dd>${value}</dd></div>`).join("");
   const sorting = Object.hasOwn(sortAlgorithms, topic.id);
   const legend = sorting
@@ -553,7 +589,7 @@ function openTopic(id) {
       case "rebuild": runRebuild(); break;
       case "traversal": runTraversal(true); break;
       case "huffman": runHuffman(); break;
-      case "graph": runGraph(); break;
+      case "graph": runGraph(true); break;
       default: runOperation("restore");
     }
   }
@@ -594,20 +630,25 @@ $("data-tools").addEventListener("click", event => {
       case "walk": runTraversal(true); break;
       case "encode": runHuffman(); break;
       case "run-lab": runCustomLab(); break;
+      case "apply-graph": runGraph(true); break;
       default: runOperation(action);
     }
   });
 });
 $("data-tools").addEventListener("change", event => {
-  if (topic.id === "graph") runGraph();
+  if (topic.id === "graph" && ["mode", "origin"].includes(event.target.id)) runGraph();
   if (event.target.id !== "mode") return;
   if (topic.id === "traversal") runTraversal();
   if (topic.id === "rebuild") {
     const mode = $("mode").value;
+    const order = $("order");
+    const sample = order.value === buildDefaults[order.dataset.mode] && $("inorder").value === buildDefaults.in;
     $("order-label").textContent = orderNames[mode];
-    $("order").value = buildDefaults[mode];
-    $("inorder").value = buildDefaults.in;
-    runRebuild();
+    order.dataset.mode = mode;
+    if (sample) {
+      order.value = buildDefaults[mode];
+      runRebuild();
+    } else feedback(`已切换到${orderNames[mode]}和中序，请确认自定义序列后点击「还原二叉树」。`);
   }
 });
 
@@ -618,8 +659,8 @@ $("reset").addEventListener("click", () => jump(0));
 $("seek").addEventListener("input", event => jump(Number(event.target.value)));
 $("speed").addEventListener("change", () => { if (timer !== null) { pause(); startTimer(); } });
 $("hero-action").addEventListener("click", event => {
+  if (pageView !== "lesson") return;
   event.preventDefault();
-  if (catalogOpen) { location.hash = "sorting"; return; }
   $("lesson").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
 });
 $("complete-button").addEventListener("click", () => {
@@ -647,26 +688,41 @@ $("course-nav").addEventListener("click", event => {
     $("lesson-title").focus({ preventScroll: true });
   }
 });
-window.addEventListener("hashchange", () => {
-  const id = location.hash.slice(1);
+function routePage(scroll) {
+  const [id, query] = location.hash.slice(1).split("?", 2);
+  const params = new URLSearchParams(query);
+  let heading;
+  let selected;
   if (id === "collection") {
     openCatalog();
-    $("collection").scrollIntoView();
-    $("catalog-title").focus({ preventScroll: true });
-    return;
+    heading = $("catalog-title");
+  } else if (id === "review" || !id) {
+    selected = openReview(params);
+    heading = $("review-title");
+  } else if (Object.hasOwn(byId, id) || !topic) {
+    openTopic(id, params);
+    heading = $("lesson-title");
   }
-  if (id && !Object.hasOwn(byId, id)) return;
-  openTopic(id);
-  $("lesson").scrollIntoView();
-  $("lesson-title").focus({ preventScroll: true });
-});
+  if (selected) {
+    selected.scrollIntoView({ block: "start" });
+    selected.querySelector("summary").focus({ preventScroll: true });
+  } else if (scroll && heading) {
+    $(pageView).scrollIntoView();
+    heading.focus({ preventScroll: true });
+  }
+}
+window.addEventListener("hashchange", () => routePage(true));
 $("catalog-group").addEventListener("change", renderCatalog);
 $("catalog-search").addEventListener("input", renderCatalog);
+$("review-search").addEventListener("input", event => {
+  renderReview(new URLSearchParams({ subject: reviewSubject.slug }), event.target.value);
+});
 document.addEventListener("keydown", event => {
   if (event.key === "Escape" && $("sidebar").classList.contains("open")) {
     setMenu(false);
     $("menu-button").focus();
   }
+  if (pageView !== "lesson") return;
   if (event.altKey || event.ctrlKey || event.metaKey || $("shortcut-dialog").open || event.target.closest("input, select, textarea")) return;
   if (event.key === " " && event.target.closest("button, a")) return;
   const commands = { " ": play, ArrowLeft: () => jump(step - 1), ArrowRight: () => jump(step + 1), r: () => jump(0), R: () => jump(0) };
@@ -713,5 +769,4 @@ function paintHero() {
   });
 }
 paintHero();
-if (location.hash === "#collection") openCatalog();
-else openTopic(location.hash.slice(1));
+routePage(false);

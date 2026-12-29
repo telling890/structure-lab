@@ -3,23 +3,25 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>结构实验室 · 数据结构可视化课程</title>
-  <meta name="description" content="通过可以暂停、回放和编辑数据的实验，学习常见数据结构与算法。">
+  <title>408 复习与结构实验室</title>
+  <meta name="description" content="在同一网页复习计算机 408 四科，查看数据结构视频目录并运行交互实验。">
   <meta name="theme-color" content="#123c31">
-  <link rel="stylesheet" href="styles.css?v=collection">
-  <script src="curriculum.js?v=collection" defer></script>
-  <script src="collection.js" defer></script>
+  <link rel="stylesheet" href="styles.css?v=review">
+  <script src="curriculum.js?v=review" defer></script>
+  <script src="collection.js?v=review" defer></script>
   <script src="graph-labs.js" defer></script>
   <script src="tree-labs.js" defer></script>
   <script src="practice-labs.js" defer></script>
   <script src="extra-lessons.js" defer></script>
-  <script src="lab-views.js" defer></script>
-  <script src="app.js?v=collection" defer></script>
+  <script src="lab-views.js?v=review" defer></script>
+  <script src="review-data.js?v=review" defer></script>
+  <script src="review.js?v=review" defer></script>
+  <script src="app.js?v=review" defer></script>
 </head>
 <body>
   <a class="skip" href="#main">跳转到课程内容</a>
   <aside class="sidebar" id="sidebar">
-    <a class="brand" href="#sorting"><span class="brand-mark" data-icon="logo"></span><span><strong>结构实验室</strong><small>STRUCTURE LAB</small></span></a>
+    <a class="brand" href="#review"><span class="brand-mark" data-icon="logo"></span><span><strong>结构实验室</strong><small>STRUCTURE LAB · 408</small></span></a>
     <nav id="course-nav" aria-label="课程目录"></nav>
     <section class="progress-card" aria-label="学习进度">
       <div><span data-icon="book"></span><strong>学习进度</strong><span id="progress-count"></span></div>
@@ -35,21 +37,39 @@
       </div>
       <div class="header-actions">
         <a class="quiet-button" href="#collection"><span data-icon="layout"></span><span>合集目录</span></a>
-        <a class="quiet-button" href="https://github.com/telling890/tells-408#数据结构合集与实验" target="_blank" rel="noopener"><span data-icon="book"></span><span>408 学习仓库</span></a>
+        <a class="quiet-button" href="#review"><span data-icon="book"></span><span>408 复习</span></a>
         <button id="shortcuts" class="quiet-button" aria-label="快捷键"><span data-icon="keyboard"></span><span>快捷键</span></button>
       </div>
     </header>
     <main id="main">
       <section class="hero" aria-labelledby="hero-title">
         <div class="hero-copy">
-          <span class="hero-kicker"><i></i> 交互式数据结构课程</span>
-          <h1 id="hero-title">看见算法，理解数据结构。</h1>
-          <p>亲手操作数组、链表、树与图，看每一步如何改变数据。</p>
-          <a href="#lesson" id="hero-action">进入实验 <span data-icon="arrow-down"></span></a>
+          <span class="hero-kicker"><i></i> 计算机 408</span>
+          <h1 id="hero-title">从考点到算法实验</h1>
+          <p>复习四科考点，用交互实验核对数据结构的推导过程。</p>
+          <div class="hero-actions">
+            <a href="#review">查看 408 考点 <span data-icon="arrow-down"></span></a>
+            <a href="#sorting" id="hero-action">进入实验 <span data-icon="chevron-right"></span></a>
+          </div>
         </div>
         <div class="hero-visual" aria-hidden="true">
           <canvas id="hero-tree" width="750" height="420"></canvas>
         </div>
+      </section>
+      <section class="lesson review" id="review" aria-labelledby="review-title" hidden>
+        <div class="lesson-heading">
+          <div>
+            <h2 id="review-title" tabindex="-1">408 复习</h2>
+            <p id="review-summary"></p>
+          </div>
+          <a class="quiet-button" href="https://github.com/telling890/tells-408" target="_blank" rel="noopener"><span data-icon="external"></span><span>tells-408 仓库</span></a>
+        </div>
+        <nav id="review-subjects" class="review-subjects" aria-label="408 科目"></nav>
+        <div class="catalog-tools review-search"><p id="review-description"></p>
+          <label>搜索考点 <input id="review-search" type="search" placeholder="例如：内部排序"></label>
+          <span id="review-count" role="status"></span>
+        </div>
+        <div id="review-content" class="review-content"></div>
       </section>
       <section class="lesson catalog" id="collection" aria-labelledby="catalog-title" hidden>
         <div class="lesson-heading">
@@ -118,7 +138,7 @@
         </div>
         <section class="panel notes" aria-labelledby="notes-title">
           <header class="panel-header"><h3 id="notes-title"><span class="panel-icon" data-icon="book"></span>课程笔记</h3></header>
-          <div class="notes-content"><div id="note-copy"></div><dl id="complexity"></dl></div>
+        <div class="notes-content"><div id="note-copy"></div><dl id="complexity"></dl></div>
         </section>
         <a id="next-lesson" class="next-lesson"></a>
       </section>

@@ -18,13 +18,18 @@ function drawLabGraph(data) {
     const shift = reverse ? 6 : 0;
     const target = directed ? 23 : 16;
     const cls = data.activeEdges?.includes(key) ? "active-edge" : data.accepted?.includes(key) ? "chosen-edge" : "";
-    return `<g class="${cls}"><line x1="${x1+16*dx-shift*dy}" y1="${y1+16*dy+shift*dx}" x2="${x2-target*dx-shift*dy}" y2="${y2-target*dy+shift*dx}" ${directed ? 'marker-end="url(#graph-arrow)"' : ""}/><text class="edge-bit" x="${(x1+x2)/2-(shift+6)*dy}" y="${(y1+y2)/2+(shift+6)*dx}">${w}</text></g>`;
+    return `<g class="${cls}"><line x1="${x1+16*dx-shift*dy}" y1="${y1+16*dy+shift*dx}" x2="${x2-target*dx-shift*dy}" y2="${y2-target*dy+shift*dx}" ${directed ? 'marker-end="url(#graph-arrow)"' : ""}/>${data.showWeights === false ? "" : `<text class="edge-bit" x="${(x1+x2)/2-(shift+6)*dy}" y="${(y1+y2)/2+(shift+6)*dx}">${w}</text>`}</g>`;
   }).join("");
   const points = vertices.map(v => {
     const [x,y] = positions.get(v);
     return `<g class="${status(data,v)}"><circle cx="${x}" cy="${y}" r="16"/><text x="${x}" y="${y}">${v}</text></g>`;
   }).join("");
   return `<svg class="node-diagram graph-lab" viewBox="0 0 440 217" role="img" aria-label="${directed ? "有向图" : "无向图"}"><defs><marker id="graph-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#436953"/></marker></defs>${links}${points}</svg>`;
+}
+
+function drawTraversalGraph(f) {
+  const diagram = drawLabGraph({ ...f.data, active: f.active, changed: f.changed, done: f.done });
+  return diagram + (f.output?.length ? `<div class="graph-caption">已记录 <strong>${f.output.join(" → ")}</strong></div>` : "");
 }
 
 function drawMultiTree(root) {

@@ -550,20 +550,18 @@ function huffman(entries) {
   return frames;
 }
 
-const graph = {
-  width: 430, height: 199,
-  nodes: [["A",62,97],["B",155,45],["C",155,151],["D",261,45],["E",261,151],["F",367,97]].map(([id,x,y]) => ({ id, label: id, x, y })),
-  edges: [["A","B"],["A","C"],["B","D"],["B","E"],["C","E"],["D","F"],["E","F"]],
-};
+const graphDefaults = { vertices: "A B C D E F", edges: "A-B A-C B-D B-E C-E D-F E-F" };
 
-function walkGraph(start, mode) {
-  const frames = [initial(null, `从 ${start} 出发，按字母顺序考虑相邻结点。`)];
-  const neighbors = id => graph.edges
-    .filter(edge => edge.includes(id))
-    .map(edge => edge.find(value => value !== id)).sort();
+function walkGraph(start, mode, model) {
+  const data = { graph: model, showWeights: false };
+  const frames = [initial(data, `从 ${start} 出发，按字母顺序考虑相邻结点。`)];
+  const neighbors = id => model.edges.flatMap(({ u, v }) => {
+    if (u === id) return [v];
+    return !model.directed && v === id ? [u] : [];
+  }).sort();
   const output = [];
   const seen = new Set();
-  const add = (id, msg, queue = []) => frames.push(frame(null, 2, msg, {
+  const add = (id, msg, queue = []) => frames.push(frame(data, 2, msg, {
     active: [id], done: [...output], changed: [...queue], output: [...output],
   }));
   if (mode === "bfs") {
@@ -590,7 +588,10 @@ function walkGraph(start, mode) {
     }
     visit(start);
   }
-  frames.push(frame(null, -1, "可达结点遍历完毕。", { done: [...output], output }));
+  const unreachable = model.vertices.filter(id => !seen.has(id));
+  frames.push(frame(data, -1, unreachable.length
+    ? `可达结点遍历完毕。从起点无法访问 ${unreachable.join("、")}。`
+    : "可达结点遍历完毕。", { done: [...output], output }));
   return frames;
 }
 
