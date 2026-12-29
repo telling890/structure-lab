@@ -1,4 +1,6 @@
-# 408 复习与结构实验室
+# 结构实验室 408
+
+计算机 408 考研复习网站。[打开学习系统](https://telling890.github.io/structure-lab/) · [腾讯云访客版](https://mcp.edgeone.site/share/bv70zeqyeSE3IodlLQWI1)
 
 同一网页包含 [408 四科复习](https://telling890.github.io/structure-lab/#review)、[四科做题](https://telling890.github.io/structure-lab/#practice)、[完整模拟卷](https://telling890.github.io/structure-lab/#mock)和 69 个互动实验。tells-408 的 40 个考点各有推演步骤、易错点和视频指引。
 

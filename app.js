@@ -529,7 +529,9 @@ function openCatalog() {
 
 function openReview(params) {
   showView("review", "408 复习");
-  document.title = "408 复习 · 结构实验室";
+  document.title = params.has("subject") || params.has("topic")
+    ? "408 复习 · 结构实验室"
+    : "结构实验室 408｜考研四科复习、题库与模考";
   $("review-summary").textContent = `来自 tells-408 的 ${reviewSubjects.length} 科、${reviewTopics.length} 个考点，配有视频、解题步骤、${quizItems.length} 道练习与互动实验。`;
   $("review-search").value = "";
   const selected = renderReview(params);
