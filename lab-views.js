@@ -53,16 +53,51 @@ function drawMultiTree(root) {
     `<g><rect x="${x-49}" y="${y-13}" width="98" height="26" rx="4"/><text x="${x}" y="${y}">${htmlText(label)}</text></g>`).join("")}</svg>`;
 }
 
+function drawBits(data) {
+  if (!data.bits?.length) return "";
+  return `<div class="bit-display">${data.bits.map(([label, values]) => `<div class="bit-row"><strong>${htmlText(label)}</strong><div>${values.map((value,i) =>
+    `<b class="${data.bitIndex === i ? "active" : value === "分" || value === "1" ? "done" : ""}">${htmlText(value)}</b>`).join("")}</div></div>`).join("")}</div>`;
+}
+
+function drawClock(clock) {
+  if (!clock) return "";
+  const ticks = Array.from({ length: clock.now }, (_,i) => i+1);
+  return `<div class="lab-table"><table class="clock-table"><caption class="sr-only">流水线周期图</caption><thead><tr>
+    <th scope="col">指令</th>${ticks.map(i => `<th scope="col">${i}</th>`).join("")}</tr></thead><tbody>${clock.rows.map(([label,cells]) =>
+      `<tr><th scope="row">${htmlText(label)}</th>${ticks.map(i => `<td class="${cells[i] === "停顿" ? "clock-stall" : cells[i] ? "clock-stage" : ""}">${htmlText(cells[i])}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+}
+
+function drawTimeline(parts) {
+  if (!parts?.length) return "";
+  const lanes = [...new Set(parts.map(p => p.lane))];
+  const end = Math.max(...parts.map(p => p.end));
+  return `<div class="timeline-display"><div class="timeline-caption"><span>时刻 0</span><span>${Number(end.toFixed(3))}</span></div>${lanes.map(lane =>
+    `<div class="time-lane"><strong>${htmlText(lane)}</strong><div class="time-track">${parts.filter(p => p.lane === lane).map(p =>
+      `<b class="time-${["green","blue","neutral"].includes(p.tone) ? p.tone : "neutral"}" style="left:${100*p.start/end}%;width:${100*(p.end-p.start)/end}%" title="${htmlText(p.label)}：${Number(p.start.toFixed(3))}–${Number(p.end.toFixed(3))}">${htmlText(p.label)}</b>`).join("")}</div></div>`).join("")}</div>`;
+}
+
+function drawWave(wave) {
+  if (!wave?.values.length) return "";
+  const dx = 18;
+  const width = wave.values.length * dx + 32;
+  const y = value => value ? 22 : 61;
+  const path = wave.values.map((value,i) => i ? `H ${16+i*dx} V ${y(value)}` : `M 16 ${y(value)}`).join(" ") + ` H ${width-16}`;
+  return `<div class="wave-pane"><svg class="signal-wave" viewBox="0 0 ${width} 91" role="img" aria-label="半比特电平波形">
+    ${wave.symbols.map((bit,i) => `<line x1="${16+2*i*dx}" y1="12" x2="${16+2*i*dx}" y2="67"/><text x="${16+(2*i+1)*dx}" y="84">${bit}</text>`).join("")}
+    <path d="${path}"/></svg></div>`;
+}
+
 function drawCustomLab(f) {
   const data = f.data;
   const matrix = data.matrix ? `<div class="lab-table"><table><caption class="sr-only">当前状态表</caption><thead><tr>${data.matrix.columns.map(name =>
     `<th scope="col">${htmlText(name)}</th>`).join("")}</tr></thead><tbody>${data.matrix.rows.map((row, i) =>
-    `<tr>${row.map((value, j) => j ? `<td class="${data.cell?.[0] === i && data.cell[1] === j ? "active-cell" : ""}">${htmlText(value)}</td>`
+    `<tr class="${data.activeRow === i ? "active-row" : ""}">${row.map((value, j) => j ? `<td class="${data.cell?.[0] === i && data.cell[1] === j ? "active-cell" : ""}">${htmlText(value)}</td>`
     : `<th scope="row">${htmlText(value)}</th>`).join("")}</tr>`).join("")}</tbody></table></div>` : "";
   const facts = data.facts?.length ? `<dl class="lab-facts">${data.facts.map(([name,value]) => `<div><dt>${htmlText(name)}</dt><dd>${htmlText(value)}</dd></div>`).join("")}</dl>` : "";
   const leaves = data.leaves ? `<div class="lab-output"><strong>叶页链</strong>${data.leaves.map((keys,i) => `<b class="${i === data.leaf ? "active" : ""}">${keys.join(" | ")}</b>`).join("<span>→</span>")}</div>` : "";
   const output = data.output ? `<div class="lab-output"><strong>当前序列</strong>${data.output.length ? data.output.map(value => `<b>${htmlText(value)}</b>`).join("") : "<span>空</span>"}</div>` : "";
   const tree = data.tree ? drawNodes({ active: data.active }, treeLayout([data.tree])) : "";
   const diagram = data.graph ? drawLabGraph(data) : data.multi ? drawMultiTree(data.multi) : tree;
-  return diagram + output + leaves + facts + matrix || '<div class="array-diagram"><span class="empty-stage">推进一步，查看操作后的状态。</span></div>';
+  return diagram + drawBits(data) + drawClock(data.clock) + drawTimeline(data.timeline) + drawWave(data.wave) + output + leaves + facts + matrix ||
+    '<div class="array-diagram"><span class="empty-stage">推进一步，查看操作后的状态。</span></div>';
 }

@@ -509,7 +509,7 @@ function showView(view, title) {
   pause();
   topic ||= byId.sorting;
   pageView = view;
-  for (const id of ["lesson", "collection", "review"]) $(id).hidden = id !== view;
+  for (const id of ["lesson", "collection", "review", "practice"]) $(id).hidden = id !== view;
   $("breadcrumb-topic").textContent = title;
 }
 
@@ -517,7 +517,7 @@ function openCatalog() {
   showView("collection", "合集目录");
   document.title = "数据结构合集目录 · 结构实验室";
   $("collection-source").href = collectionSource;
-  $("catalog-summary").textContent = `${collectionEpisodes.length} 个原视频入口，配合 ${lessons.length} 个互动实验学习。算法原理和代码分集可共用一个实验。`;
+  $("catalog-summary").textContent = `${collectionEpisodes.length} 个原视频入口，均可跳到对应的数据结构实验。算法原理和代码分集可共用一个实验。`;
   if (!$("catalog-group").options.length) {
     $("catalog-group").innerHTML = '<option value="">全部分区</option>' + collectionGroups.map(([name]) => `<option>${name}</option>`).join("");
   }
@@ -528,7 +528,7 @@ function openCatalog() {
 function openReview(params) {
   showView("review", "408 复习");
   document.title = "408 复习 · 结构实验室";
-  $("review-summary").textContent = `来自 tells-408 的 ${reviewSubjects.length} 科、${reviewTopics.length} 个考点，有自测题和对应的数据结构实验。`;
+  $("review-summary").textContent = `来自 tells-408 的 ${reviewSubjects.length} 科、${reviewTopics.length} 个考点，配有选择题、自测题与互动实验。`;
   $("review-search").value = "";
   const selected = renderReview(params);
   renderNav();
@@ -699,6 +699,12 @@ function routePage(scroll) {
   } else if (id === "review" || !id) {
     selected = openReview(params);
     heading = $("review-title");
+  } else if (id === "practice") {
+    showView("practice", "408 做题");
+    openPractice(params);
+    renderNav();
+    document.title = "408 做题 · 结构实验室";
+    heading = $("practice-title");
   } else if (Object.hasOwn(byId, id) || !topic) {
     openTopic(id, params);
     heading = $("lesson-title");
@@ -769,4 +775,5 @@ function paintHero() {
   });
 }
 paintHero();
+setupPractice();
 routePage(false);

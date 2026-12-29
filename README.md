@@ -1,6 +1,8 @@
 # 408 复习与结构实验室
 
-同一网页包含 [408 四科复习](https://telling890.github.io/structure-lab/#review) 和 39 个数据结构实验。[数据结构合集目录](https://telling890.github.io/structure-lab/#collection) 收录蓝不过海呀公开目录中的 69 个分集，原理与代码分集可以共用一个实验。
+同一网页包含 [408 四科复习](https://telling890.github.io/structure-lab/#review)、[四科做题](https://telling890.github.io/structure-lab/#practice)和 69 个互动实验。40 个考点配有 80 道原创选择题和 14 道原自测题；支持章节练习、四科混练、即时解析和错题重做。做题记录保存在当前浏览器。
+
+[数据结构合集目录](https://telling890.github.io/structure-lab/#collection) 收录蓝不过海呀公开目录中的 69 个分集，原理与代码分集可以共用一个实验。
 
 打开 `index.html` 即可学习。也可以在仓库根目录运行 `python -m http.server 8736`，访问 `http://localhost:8736`。
 

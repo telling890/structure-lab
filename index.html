@@ -6,17 +6,23 @@
   <title>408 复习与结构实验室</title>
   <meta name="description" content="在同一网页复习计算机 408 四科，查看数据结构视频目录并运行交互实验。">
   <meta name="theme-color" content="#123c31">
-  <link rel="stylesheet" href="styles.css?v=review">
+  <link rel="stylesheet" href="styles.css?v=practice">
   <script src="curriculum.js?v=review" defer></script>
   <script src="collection.js?v=review" defer></script>
   <script src="graph-labs.js" defer></script>
   <script src="tree-labs.js" defer></script>
   <script src="practice-labs.js" defer></script>
   <script src="extra-lessons.js" defer></script>
-  <script src="lab-views.js?v=review" defer></script>
-  <script src="review-data.js?v=review" defer></script>
-  <script src="review.js?v=review" defer></script>
-  <script src="app.js?v=review" defer></script>
+  <script src="system-tools.js" defer></script>
+  <script src="organization-labs.js" defer></script>
+  <script src="os-labs.js" defer></script>
+  <script src="network-labs.js" defer></script>
+  <script src="system-lessons.js" defer></script>
+  <script src="lab-views.js?v=practice" defer></script>
+  <script src="review-data.js?v=practice" defer></script>
+  <script src="review.js?v=practice" defer></script>
+  <script src="quiz.js" defer></script>
+  <script src="app.js?v=practice" defer></script>
 </head>
 <body>
   <a class="skip" href="#main">跳转到课程内容</a>
@@ -38,6 +44,7 @@
       <div class="header-actions">
         <a class="quiet-button" href="#collection"><span data-icon="layout"></span><span>合集目录</span></a>
         <a class="quiet-button" href="#review"><span data-icon="book"></span><span>408 复习</span></a>
+        <a class="quiet-button" href="#practice"><span data-icon="check-circle"></span><span>做题</span></a>
         <button id="shortcuts" class="quiet-button" aria-label="快捷键"><span data-icon="keyboard"></span><span>快捷键</span></button>
       </div>
     </header>
@@ -45,10 +52,11 @@
       <section class="hero" aria-labelledby="hero-title">
         <div class="hero-copy">
           <span class="hero-kicker"><i></i> 计算机 408</span>
-          <h1 id="hero-title">从考点到算法实验</h1>
-          <p>复习四科考点，用交互实验核对数据结构的推导过程。</p>
+          <h1 id="hero-title">复习、做题与可视化</h1>
+          <p>按考点复习，做题核对理解，再用交互实验单步推演。</p>
           <div class="hero-actions">
-            <a href="#review">查看 408 考点 <span data-icon="arrow-down"></span></a>
+            <a href="#practice">开始做题 <span data-icon="chevron-right"></span></a>
+            <a href="#review" class="hero-secondary">查看 408 考点 <span data-icon="arrow-down"></span></a>
             <a href="#sorting" id="hero-action">进入实验 <span data-icon="chevron-right"></span></a>
           </div>
         </div>
@@ -70,6 +78,24 @@
           <span id="review-count" role="status"></span>
         </div>
         <div id="review-content" class="review-content"></div>
+      </section>
+      <section class="lesson practice" id="practice" aria-labelledby="practice-title" hidden>
+        <div class="lesson-heading">
+          <div><h2 id="practice-title" tabindex="-1">408 做题</h2>
+            <p>按科目、章节或考点选题。提交后即时判题，错题保存在当前浏览器。</p></div>
+          <a href="#review" class="quiet-button"><span data-icon="book"></span><span>查看考点</span></a>
+        </div>
+        <div id="practice-counts" class="practice-counts" aria-label="答题记录"></div>
+        <section class="panel practice-setup" aria-label="练习设置">
+          <label>范围 <select id="practice-subject"></select></label>
+          <label>章节 <select id="practice-chapter"></select></label>
+          <label>考点 <select id="practice-topic"></select></label>
+          <label>模式 <select id="practice-mode"><option value="normal">正常练习</option><option value="wrong">错题重做</option></select></label>
+          <label>题量 <select id="practice-length"><option value="10">10 题</option><option value="20" selected>20 题</option><option value="all">全部符合题目</option></select></label>
+          <span id="practice-eligible" role="status"></span>
+          <button class="play-button" id="practice-start">开始练习</button>
+        </section>
+        <div id="practice-round"></div>
       </section>
       <section class="lesson catalog" id="collection" aria-labelledby="catalog-title" hidden>
         <div class="lesson-heading">
