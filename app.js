@@ -15,6 +15,7 @@ const icons = {
   bulb: 'M9 19h6m-5 3h4m-5-6v-2a6 6 0 1 1 6 0v2z',
   book: 'M12 6C9 3 6 3 3 4v15c3-1 6-1 9 1 3-2 6-2 9-1V4c-3-1-6-1-9 2zm0 0v14',
   play: 'M8 5v14l11-7z',
+  user: 'M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0z',
   pause: 'M8 5v14m8-14v14',
   back: 'M6 5v14m13-14v14L9 12z',
   next: 'M18 5v14M5 5v14l10-7z',
@@ -80,13 +81,14 @@ const writeSorts = new Set(["merge-sort", "insertion-sort", "shell-sort", "binar
 const sortMetrics = id => id === "radix-sort" ? { 分配: 0, 收集: 0 } : { 比较: 0, [writeSorts.has(id) ? "写入" : "交换"]: 0 };
 const sortLimit = id => id === "radix-sort" ? 999 : 99;
 const byId = Object.fromEntries(lessons.map(lesson => [lesson.id, lesson]));
-const restored = (() => {
+const progressKey = "structure-lab-progress";
+function readCompletedLabs() {
   try {
-    const values = JSON.parse(localStorage.getItem("structure-lab-progress") || "[]");
+    const values = JSON.parse(studyStorage.read(progressKey) || "[]");
     return Array.isArray(values) ? values.filter(id => Object.hasOwn(byId, id)) : [];
   } catch { return []; }
-})();
-const completed = new Set(restored);
+}
+let completed = new Set(readCompletedLabs());
 const groups = [...new Set(lessons.map(lesson => lesson.group))];
 const collectionEpisodes = collectionGroups.flatMap(([group, entries]) => entries.map(([name, id, lesson, mode]) => ({ group, name, id, lesson, mode })));
 let topic;
@@ -666,7 +668,7 @@ $("hero-action").addEventListener("click", event => {
 $("complete-button").addEventListener("click", () => {
   if (completed.has(topic.id)) completed.delete(topic.id);
   else completed.add(topic.id);
-  try { localStorage.setItem("structure-lab-progress", JSON.stringify([...completed])); } catch { /* Session state remains available. */ }
+  studyStorage.write(progressKey, [...completed]);
   renderNav();
 });
 $("shortcuts").addEventListener("click", () => $("shortcut-dialog").showModal());
@@ -735,7 +737,7 @@ document.addEventListener("keydown", event => {
     $("menu-button").focus();
   }
   if (pageView !== "lesson") return;
-  if (event.altKey || event.ctrlKey || event.metaKey || $("shortcut-dialog").open || event.target.closest("input, select, textarea")) return;
+  if (event.altKey || event.ctrlKey || event.metaKey || document.querySelector("dialog[open]") || event.target.closest("input, select, textarea")) return;
   if (event.key === " " && event.target.closest("button, a")) return;
   const commands = { " ": play, ArrowLeft: () => jump(step - 1), ArrowRight: () => jump(step + 1), r: () => jump(0), R: () => jump(0) };
   if (!Object.hasOwn(commands, event.key)) return;
@@ -784,3 +786,8 @@ paintHero();
 setupPractice();
 setupMock();
 routePage(false);
+window.addEventListener("studychange", ({ detail }) => {
+  if (detail !== null && detail !== progressKey) return;
+  completed = new Set(readCompletedLabs());
+  renderNav();
+});

@@ -4,7 +4,7 @@ const quizKey = "tells-408-practice-v1";
 
 function readPractice() {
   try {
-    const saved = JSON.parse(localStorage.getItem(quizKey) || "{}");
+    const saved = JSON.parse(studyStorage.read(quizKey) || "{}");
     const history = Object.fromEntries(Object.entries(saved.history || {}).filter(([id, value]) => quizById.has(id) &&
       Number.isInteger(value?.tries) && Number.isInteger(value.correct) && value.tries >= value.correct));
     const round = saved.round;
@@ -18,11 +18,10 @@ function readPractice() {
   }
 }
 
-const practiceState = readPractice();
+let practiceState = readPractice();
 
 function savePractice() {
-  try { localStorage.setItem(quizKey, JSON.stringify(practiceState)); }
-  catch { /* The current tab still retains its in-memory answers. */ }
+  studyStorage.write(quizKey, practiceState);
 }
 
 function recordPracticeResult(id, right) {
@@ -156,6 +155,13 @@ function openPractice(params) {
 }
 
 function setupPractice() {
+  window.addEventListener("studychange", ({ detail }) => {
+    if (detail !== null && detail !== quizKey) return;
+    practiceState = readPractice();
+    if ($("practice").hidden) return;
+    renderPracticeCoverage();
+    renderPracticeRound();
+  });
   $("practice-subject").addEventListener("change", () => {
     $("practice-chapter").value = "";
     $("practice-topic").value = "";

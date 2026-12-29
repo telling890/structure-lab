@@ -1,0 +1,23 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /students/{uid}/study/{section} {
+      function ownsSection() {
+        return request.auth != null && request.auth.uid == uid &&
+          request.auth.token.email_verified == true &&
+          section in ['structure-lab-progress', 'tells-408-practice-v1', 'tells-408-mocks-v1'];
+      }
+      function validState() {
+        let data = request.resource.data;
+        return data.keys().hasAll(['revision', 'payload']) &&
+          data.keys().hasOnly(['revision', 'payload']) &&
+          data.revision is int && data.payload is string &&
+          data.payload.size() <= 350000;
+      }
+      allow get: if ownsSection();
+      allow create: if ownsSection() && validState() && request.resource.data.revision == 1;
+      allow update: if ownsSection() && validState() &&
+        request.resource.data.revision == resource.data.revision + 1;
+    }
+  }
+}

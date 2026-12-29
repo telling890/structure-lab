@@ -5,7 +5,7 @@ const papersById = new Map(mockPapers.map(paper => [paper.id, paper]));
 
 function loadMockStore() {
   try {
-    const saved = JSON.parse(localStorage.getItem(mockKey) || "{}");
+    const saved = JSON.parse(studyStorage.read(mockKey) || "{}");
     const attempts = Object.fromEntries(Object.entries(saved.attempts || {}).filter(([id, attempt]) =>
       papersById.has(id) && Number.isFinite(attempt?.start) && Number.isFinite(attempt.deadline) &&
       attempt.deadline > attempt.start && attempt.answers && attempt.marks && attempt.flags && attempt.recorded));
@@ -20,8 +20,7 @@ let mocks = loadMockStore();
 let selectedPaper = mockPapers[0]?.id;
 
 function saveMock() {
-  try { localStorage.setItem(mockKey, JSON.stringify(mocks)); }
-  catch { /* Keep working in the current tab when browser storage is unavailable. */ }
+  studyStorage.write(mockKey, mocks);
 }
 
 function currentMock() { return mocks.attempts[selectedPaper]; }
@@ -239,10 +238,11 @@ function setupMock() {
     renderMock(true);
   });
   setInterval(checkMockClock, 400);
-  window.addEventListener("storage", event => {
-    if (event.key !== mockKey) return;
+  window.addEventListener("studychange", ({ detail }) => {
+    if (detail !== null && detail !== mockKey) return;
     mocks = loadMockStore();
     if (mocks.active) selectedPaper = mocks.active;
+    if ($("mock-submit-dialog").open) $("mock-submit-dialog").close();
     if (!$("mock").hidden) renderMock();
   });
 }

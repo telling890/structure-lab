@@ -370,6 +370,18 @@ footer { max-width: 1450px; margin: 0 auto; padding: 22px 35px; color: var(--mut
 .empty-stage { margin: auto; color: var(--muted); }
 dialog { border: 1px solid var(--line); border-radius: 14px; color: var(--ink); width: min(400px, calc(100% - 24px)); padding: 18px 20px; }
 dialog::backdrop { background: #1528207a; }
+#account-button { color: var(--green); border-color: #9abd9f; }
+#account-form { display: grid; gap: 10px; }
+#account-form[hidden] { display: none; }
+#account-form label { display: grid; gap: 4px; }
+#account-form label[hidden] { display: none; }
+#account-form input { border: 1px solid var(--line); border-radius: 7px; min-height: 37px; padding: 7px 9px; width: 100%; font: inherit; }
+#account-form > .play-button { justify-self: start; }
+#account-message:empty { display: none; }
+#account-email-display { overflow-wrap: anywhere; }
+#account-logout { margin-top: 10px; }
+.account-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; }
+.account-actions button[hidden] { display: none; }
 .dialog-heading, dialog dl div { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .dialog-heading h2 { font-size: 19px; margin: 0; }
 dialog dl div { padding: 9px 0; border-bottom: 1px solid var(--line); }
@@ -416,6 +428,8 @@ kbd { background: #ecf3eb; padding: 3px 7px; border-radius: 4px; }
   .header-actions .quiet-button { padding: 0 5px; font-size: 11px; white-space: nowrap; }
   .header-actions .quiet-button svg { display: none; }
   #shortcuts svg { display: inline; }
+  #account-button svg { display: inline; }
+  #account-label { display: none; }
   #shortcuts > span:last-child { display: none; }
   .breadcrumbs > span { display: none; }
   .breadcrumbs { min-width: 0; }
@@ -426,6 +440,7 @@ kbd { background: #ecf3eb; padding: 3px 7px; border-radius: 4px; }
 }
 @media (max-width: 360px) {
   .breadcrumbs strong { display: none; }
+  .header-actions { gap: 3px; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; scroll-behavior: auto !important; }
