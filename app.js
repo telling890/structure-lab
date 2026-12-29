@@ -46,6 +46,8 @@ const codeFor = {
   "selection-sort": ["for start = 0 to n − 2:", "  min = start", "  for i = start + 1 to n − 1: compare A[i] with A[min]", "    if A[i] < A[min]: min = i", "  if min != start: swap(A[start], A[min])"],
   "shell-sort": ["for gap = floor(n / 2), halving until 1:", "  for i = gap to n − 1: key = A[i]; j = i", "    while j >= gap and A[j − gap] > key:", "      A[j] = A[j − gap]; j = j − gap", "    A[j] = key", "  gap = floor(gap / 2)"],
   "radix-sort": ["offset = max(0, −min(A))", "for place = 1, 10, 100, …:", "  append each value to bucket[digit(value + offset, place)]", "  collect buckets from 0 to 9 in FIFO order", "  A = collected values"],
+  "binary-insertion": ["for i = 1 to n − 1: remember A[i]", "  binary search for first key > remembered key", "  shift elements right to free the position", "  insert the remembered key"],
+  "cocktail-sort": ["lo = 0; hi = n − 1", "sweep right and swap inverted neighbors", "settle maximum; hi = hi − 1", "sweep left and swap inverted neighbors", "settle minimum; lo = lo + 1"],
   find: ["for each element from the start:", "  if element == target: return position", "return not found"],
   read: ["return A[index]"],
   "array-add": ["shift A[index..n−1] right by one", "A[index] = value"],
@@ -72,8 +74,9 @@ const codeFor = {
 const sortAlgorithms = {
   sorting: bubble, "quick-sort": quickSort, "merge-sort": mergeSort, "heap-sort": heapSort,
   "insertion-sort": insertionSort, "selection-sort": selectionSort, "shell-sort": shellSort, "radix-sort": radixSort,
+  "binary-insertion": binaryInsertion, "cocktail-sort": cocktailSort,
 };
-const writeSorts = new Set(["merge-sort", "insertion-sort", "shell-sort"]);
+const writeSorts = new Set(["merge-sort", "insertion-sort", "shell-sort", "binary-insertion"]);
 const sortMetrics = id => id === "radix-sort" ? { 分配: 0, 收集: 0 } : { 比较: 0, [writeSorts.has(id) ? "写入" : "交换"]: 0 };
 const sortLimit = id => id === "radix-sort" ? 999 : 99;
 const byId = Object.fromEntries(lessons.map(lesson => [lesson.id, lesson]));
@@ -85,17 +88,29 @@ const restored = (() => {
 })();
 const completed = new Set(restored);
 const groups = [...new Set(lessons.map(lesson => lesson.group))];
+const collectionEpisodes = collectionGroups.flatMap(([group, entries]) => entries.map(([name, id, lesson]) => ({ group, name, id, lesson })));
 let topic;
 let frames;
 let step;
 let timer = null;
 let code;
 let traversalRoot;
+let catalogOpen = false;
 
 function renderNav() {
-  $("course-nav").innerHTML = groups.map(group => `<section class="nav-group"><h2>${group}</h2>${
-    lessons.filter(lesson => lesson.group === group).map(lesson => `<a class="nav-item" href="#${lesson.id}" ${topic.id === lesson.id ? 'aria-current="page"' : ""}>${icon(lesson.icon)}<span>${lesson.name}</span><span class="nav-trailing">${completed.has(lesson.id) ? icon("check") : topic.id === lesson.id ? icon("chevron-right") : ""}</span></a>`).join("")
+  const nav = $("course-nav");
+  const previousTop = nav.scrollTop;
+  nav.innerHTML = groups.map(group => `<section class="nav-group"><h2>${group}</h2>${
+    lessons.filter(lesson => lesson.group === group).map(lesson => `<a class="nav-item" href="#${lesson.id}" ${!catalogOpen && topic.id === lesson.id ? 'aria-current="page"' : ""}>${icon(lesson.icon)}<span>${lesson.name}</span><span class="nav-trailing">${completed.has(lesson.id) ? icon("check") : !catalogOpen && topic.id === lesson.id ? icon("chevron-right") : ""}</span></a>`).join("")
   }</section>`).join("");
+  nav.scrollTop = previousTop;
+  const selected = nav.querySelector("[aria-current]");
+  if (selected && nav.clientHeight) {
+    const bounds = nav.getBoundingClientRect();
+    const activeBounds = selected.getBoundingClientRect();
+    if (activeBounds.top < bounds.top) nav.scrollTop -= bounds.top - activeBounds.top + 6;
+    else if (activeBounds.bottom > bounds.bottom) nav.scrollTop += activeBounds.bottom - bounds.bottom + 6;
+  }
   $("progress-count").textContent = `${completed.size} / ${lessons.length}`;
   $("progress-fill").style.width = `${completed.size / lessons.length * 100}%`;
   $("progress-message").textContent = completed.size === lessons.length ? "已完成全部课程。" : "完成实验，记录你的学习进度。";
@@ -232,7 +247,7 @@ function drawNodes(f, layout, edgeBits = false) {
     const b = map.get(end);
     return `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}"/>${edgeBits ? `<text class="edge-bit" x="${(a.x + b.x) / 2 + (bit === "0" ? -9 : 9)}" y="${(a.y + b.y) / 2}">${bit}</text>` : ""}`;
   }).join("");
-  const dots = nodes.map(n => `<g class="${status(f, n.id)}"><circle cx="${n.x}" cy="${n.y}" r="17"/><text x="${n.x}" y="${n.y}">${n.label}</text></g>`).join("");
+  const dots = nodes.map(n => `<g class="${status(f, n.id)} ${n.red === undefined ? "" : n.red ? "tree-red" : "tree-black"}"><circle cx="${n.x}" cy="${n.y}" r="17"/><text x="${n.x}" y="${n.y}">${n.label}</text></g>`).join("");
   const output = f.output ? `<div class="graph-caption">已记录 <strong>${f.output.join(" → ") || "—"}</strong></div>` : "";
   return `<svg class="node-diagram" viewBox="0 0 ${width} ${height}" role="img" aria-label="结点：${nodes.map(n => n.label).join("、")}">${lines}${dots}</svg>${output}`;
 }
@@ -274,6 +289,7 @@ function drawRebuild(f) {
 }
 
 function drawStage(f) {
+  if (topic.lab) return drawCustomLab(f);
   switch (topic.id) {
     case "merge-sort": return drawMerge(f);
     case "heap-sort": return drawHeap(f);
@@ -374,6 +390,9 @@ const field = (id, label, value, options = "") => `<label class="values-label">$
 const numberField = (id, label, defaultValue) => `<label>${label}<input id="${id}" inputmode="numeric" value="${defaultValue}" size="3" maxlength="3"></label>`;
 
 function toolsFor(id) {
+  if (topic.lab) return topic.lab.fields.map(({ id: key, label, value, options }) => options
+    ? `<label>${label}<select id="lab-${key}">${options.map(([code,name]) => `<option value="${code}">${name}</option>`).join("")}</select></label>`
+    : field("lab-" + key, label, htmlText(value), 'maxlength="240"')).join("") + button("run-lab", "应用设置");
   if (Object.hasOwn(sortAlgorithms, id)) {
     const limit = sortLimit(id);
     const options = `maxlength="80" aria-label="排序数据" title="输入 2–10 个 −${limit} 到 ${limit} 的整数"`;
@@ -393,6 +412,11 @@ function toolsFor(id) {
 }
 
 function runSort(values) { setRun(sortAlgorithms[topic.id](values), codeFor[topic.id]); }
+function runCustomLab() {
+  const { fields, code: lines, run } = topic.lab;
+  const input = Object.fromEntries(fields.map(({ id }) => [id, $("lab-" + id).value]));
+  setRun(run(input), lines);
+}
 function runRebuild() {
   const order = readLabels($("order").value);
   const inorder = readLabels($("inorder").value);
@@ -452,7 +476,42 @@ function runOperation(operation) {
   setRun(sequence(data, id, operation, value, index), codeFor[id + "-" + operation] || codeFor[operation], true);
 }
 
+function renderCatalog() {
+  const query = $("catalog-search").value.trim().toLowerCase();
+  const group = $("catalog-group").value;
+  const matches = collectionEpisodes.filter(entry => (!group || entry.group === group) &&
+    (!query || [entry.name, entry.id, byId[entry.lesson].name].some(v => v.toLowerCase().includes(query))));
+  $("catalog-count").textContent = `显示 ${matches.length} / ${collectionEpisodes.length} 个分集`;
+  $("catalog-list").innerHTML = collectionGroups.map(([key]) => {
+    const items = matches.filter(entry => entry.group === key);
+    if (!items.length) return "";
+    return `<section class="panel catalog-group"><h3>${key} <span>${items.length}</span></h3><ul>${items.map(entry =>
+      `<li><a class="catalog-original" href="https://www.bilibili.com/video/${entry.id}" target="_blank" rel="noopener">${entry.name} ${icon("external")}</a>
+        <a class="catalog-practice" href="#${entry.lesson}">${byId[entry.lesson].name} ${icon("chevron-right")}</a></li>`).join("")}</ul></section>`;
+  }).join("") || "<p>没有匹配的分集。</p>";
+}
+
+function openCatalog() {
+  pause();
+  topic ||= byId.sorting;
+  catalogOpen = true;
+  $("lesson").hidden = true;
+  $("collection").hidden = false;
+  $("breadcrumb-topic").textContent = "合集目录";
+  document.title = "数据结构合集目录 · 结构实验室";
+  $("collection-source").href = collectionSource;
+  $("catalog-summary").textContent = `${collectionEpisodes.length} 个原视频入口，配合 ${lessons.length} 个互动实验学习。算法原理和代码分集可共用一个实验。`;
+  if (!$("catalog-group").options.length) {
+    $("catalog-group").innerHTML = '<option value="">全部分区</option>' + collectionGroups.map(([name]) => `<option>${name}</option>`).join("");
+  }
+  renderCatalog();
+  renderNav();
+}
+
 function openTopic(id) {
+  catalogOpen = false;
+  $("lesson").hidden = false;
+  $("collection").hidden = true;
   topic = Object.hasOwn(byId, id) ? byId[id] : byId.sorting;
   $("breadcrumb-topic").textContent = topic.name;
   document.title = `${topic.name} · 结构实验室`;
@@ -465,8 +524,9 @@ function openTopic(id) {
   $("next-lesson").innerHTML = `下一课 · ${next.name} ${icon("chevron-right")}`;
   $("note-copy").innerHTML = topic.note.map(note => `<p>${note}</p>`).join("");
   if (topic.id === "traversal") $("note-copy").insertAdjacentHTML("beforeend", "<p>自定义树使用层序槽位：根在下标 0，两孩子在 2i+1、2i+2；用 # 表示空位。例如 A B # C。</p>");
+  const related = collectionEpisodes.filter(entry => entry.lesson === topic.id).map(entry => [entry.name,entry.id]);
   const sources = [
-    { credit: "哔哩哔哩 · 蓝不过海呀", base: "https://www.bilibili.com/video/", items: topic.bilibili },
+    { credit: "哔哩哔哩 · 蓝不过海呀", base: "https://www.bilibili.com/video/", items: related.length ? related : topic.bilibili },
     { credit: "抖音 · 郑个小目标✨", base: "https://www.douyin.com/video/", items: topic.sources },
   ];
   for (const { credit, base, items } of sources) {
@@ -484,8 +544,10 @@ function openTopic(id) {
   if (topic.id === "quick-sort") legend.push(["pivot", "基准"]);
   if (topic.id === "selection-sort") legend.push(["pivot", "候选最小值"]);
   if (topic.id === "merge-sort") legend.push(["written", "已写回当前段"]);
-  $("legend").innerHTML = legend.map(([style, label]) => `<span class="legend-item"><i class="${style}"></i>${label}</span>`).join("");
+  $("legend").innerHTML = topic.lab ? "" : legend.map(([style, label]) => `<span class="legend-item"><i class="${style}"></i>${label}</span>`).join("");
+  $("legend").hidden = Boolean(topic.lab);
   if (sorting) runSort(topic.seed);
+  else if (topic.lab) runCustomLab();
   else {
     switch (topic.id) {
       case "rebuild": runRebuild(); break;
@@ -531,6 +593,7 @@ $("data-tools").addEventListener("click", event => {
       case "rebuild": runRebuild(); break;
       case "walk": runTraversal(true); break;
       case "encode": runHuffman(); break;
+      case "run-lab": runCustomLab(); break;
       default: runOperation(action);
     }
   });
@@ -556,6 +619,7 @@ $("seek").addEventListener("input", event => jump(Number(event.target.value)));
 $("speed").addEventListener("change", () => { if (timer !== null) { pause(); startTimer(); } });
 $("hero-action").addEventListener("click", event => {
   event.preventDefault();
+  if (catalogOpen) { location.hash = "sorting"; return; }
   $("lesson").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
 });
 $("complete-button").addEventListener("click", () => {
@@ -572,7 +636,7 @@ const setMenu = open => {
 $("menu-button").addEventListener("click", () => {
   const open = !$("sidebar").classList.contains("open");
   setMenu(open);
-  if (open) $("course-nav").querySelector("[aria-current]").focus();
+  if (open) ($("course-nav").querySelector("[aria-current]") || $("course-nav").querySelector("a"))?.focus();
 });
 $("course-nav").addEventListener("click", event => {
   const link = event.target.closest("a");
@@ -585,11 +649,19 @@ $("course-nav").addEventListener("click", event => {
 });
 window.addEventListener("hashchange", () => {
   const id = location.hash.slice(1);
+  if (id === "collection") {
+    openCatalog();
+    $("collection").scrollIntoView();
+    $("catalog-title").focus({ preventScroll: true });
+    return;
+  }
   if (id && !Object.hasOwn(byId, id)) return;
   openTopic(id);
   $("lesson").scrollIntoView();
   $("lesson-title").focus({ preventScroll: true });
 });
+$("catalog-group").addEventListener("change", renderCatalog);
+$("catalog-search").addEventListener("input", renderCatalog);
 document.addEventListener("keydown", event => {
   if (event.key === "Escape" && $("sidebar").classList.contains("open")) {
     setMenu(false);
@@ -641,4 +713,5 @@ function paintHero() {
   });
 }
 paintHero();
-openTopic(location.hash.slice(1));
+if (location.hash === "#collection") openCatalog();
+else openTopic(location.hash.slice(1));

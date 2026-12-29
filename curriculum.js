@@ -358,7 +358,7 @@ function treeLayout(roots) {
     if (parent) edges.push([parent.id, node.id, side]);
     depthMax = Math.max(depth, depthMax);
     place(node.left, depth + 1, node, "0");
-    nodes.push({ id: node.id, label: node.label, depth });
+    nodes.push({ id: node.id, label: node.label, depth, red: node.red });
     place(node.right, depth + 1, node, "1");
   }
   roots.forEach(root => place(root, 0));

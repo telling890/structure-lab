@@ -6,9 +6,15 @@
   <title>结构实验室 · 数据结构可视化课程</title>
   <meta name="description" content="通过可以暂停、回放和编辑数据的实验，学习常见数据结构与算法。">
   <meta name="theme-color" content="#123c31">
-  <link rel="stylesheet" href="styles.css">
-  <script src="curriculum.js" defer></script>
-  <script src="app.js" defer></script>
+  <link rel="stylesheet" href="styles.css?v=collection">
+  <script src="curriculum.js?v=collection" defer></script>
+  <script src="collection.js" defer></script>
+  <script src="graph-labs.js" defer></script>
+  <script src="tree-labs.js" defer></script>
+  <script src="practice-labs.js" defer></script>
+  <script src="extra-lessons.js" defer></script>
+  <script src="lab-views.js" defer></script>
+  <script src="app.js?v=collection" defer></script>
 </head>
 <body>
   <a class="skip" href="#main">跳转到课程内容</a>
@@ -28,7 +34,8 @@
         <span class="breadcrumb-icon" data-icon="layout"></span><span>可视化课程</span><span data-icon="chevron-right"></span><strong id="breadcrumb-topic">冒泡排序</strong>
       </div>
       <div class="header-actions">
-        <a class="quiet-button" href="https://github.com/telling890/tells-408#排序可视化实验" target="_blank" rel="noopener"><span data-icon="book"></span><span>408 学习仓库</span></a>
+        <a class="quiet-button" href="#collection"><span data-icon="layout"></span><span>合集目录</span></a>
+        <a class="quiet-button" href="https://github.com/telling890/tells-408#数据结构合集与实验" target="_blank" rel="noopener"><span data-icon="book"></span><span>408 学习仓库</span></a>
         <button id="shortcuts" class="quiet-button" aria-label="快捷键"><span data-icon="keyboard"></span><span>快捷键</span></button>
       </div>
     </header>
@@ -43,6 +50,22 @@
         <div class="hero-visual" aria-hidden="true">
           <canvas id="hero-tree" width="750" height="420"></canvas>
         </div>
+      </section>
+      <section class="lesson catalog" id="collection" aria-labelledby="catalog-title" hidden>
+        <div class="lesson-heading">
+          <div>
+            <div class="eyebrow"><span></span><span>蓝不过海呀 · 哔哩哔哩</span></div>
+            <h2 id="catalog-title" tabindex="-1">数据结构合集目录</h2>
+            <p id="catalog-summary"></p>
+          </div>
+          <a id="collection-source" class="quiet-button" target="_blank" rel="noopener"><span data-icon="external"></span><span>原合集</span></a>
+        </div>
+        <div class="catalog-tools">
+          <label>分区 <select id="catalog-group"></select></label>
+          <label>搜索 <input id="catalog-search" type="search" placeholder="例如：线索二叉树"></label>
+          <span id="catalog-count" role="status"></span>
+        </div>
+        <div class="catalog-list" id="catalog-list"></div>
       </section>
       <section class="lesson" id="lesson" aria-labelledby="lesson-title">
         <div class="lesson-heading">
